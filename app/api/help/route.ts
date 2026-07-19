@@ -1,0 +1,66 @@
+import { diagnose } from "@/lib/ai";
+import { addInteraction, escalationFor, getGroup } from "@/lib/store";
+import type { ConceptTag, Interaction, Symptom } from "@/lib/types";
+
+const validSymptoms = new Set<Symptom>([
+  "not_moving",
+  "twitch_only",
+  "wrong_direction",
+  "too_small",
+  "no_return",
+  "sagging",
+  "weird_noise",
+]);
+
+const conceptForSymptom: Record<Symptom, ConceptTag> = {
+  not_moving: "power",
+  twitch_only: "torque",
+  wrong_direction: "chip",
+  too_small: "torque",
+  no_return: "pivot_support_return",
+  sagging: "center_of_mass",
+  weird_noise: "power",
+};
+
+export async function POST(request: Request) {
+  const body = (await request.json()) as {
+    groupId?: string;
+    symptom?: Symptom;
+    studentText?: string;
+    photoDataUrl?: string;
+  };
+  if (!body.groupId || !body.symptom || !validSymptoms.has(body.symptom)) {
+    return Response.json({ error: "도움 요청 내용을 확인해 주세요." }, { status: 400 });
+  }
+  const group = getGroup(body.groupId);
+  if (!group) return Response.json({ error: "모둠을 찾을 수 없어요." }, { status: 404 });
+
+  const likelyConcept = group.activeConcept ?? conceptForSymptom[body.symptom];
+  const escalationLevel = escalationFor(body.groupId, likelyConcept);
+  const { diagnosis, usedFallback } = await diagnose({
+    symptom: body.symptom,
+    studentText: body.studentText,
+    photoDataUrl: body.photoDataUrl,
+    blueprint: group.blueprint,
+    escalationLevel,
+  });
+  const interaction: Interaction = {
+    id: crypto.randomUUID(),
+    groupId: body.groupId,
+    timestamp: new Date().toISOString(),
+    symptom: body.symptom,
+    ...(body.studentText ? { studentText: body.studentText } : {}),
+    ...(body.photoDataUrl ? { photoUrl: "captured-live" } : {}),
+    aiResponse: {
+      observation: diagnosis.observation,
+      hypothesisChoices: diagnosis.hypothesisChoices,
+      nextExperiment: diagnosis.nextExperiment,
+      confidence: diagnosis.confidence,
+    },
+    conceptTags: diagnosis.conceptTags,
+    resolved: false,
+    escalationLevel,
+  };
+  addInteraction(interaction);
+  return Response.json({ interaction, usedFallback });
+}

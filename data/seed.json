@@ -1,0 +1,1392 @@
+{
+  "generatedAt": "2026-07-19T13:22:32.495Z",
+  "groups": [
+    {
+      "groupId": "group-1",
+      "blueprint": "끄덕이는 머리 — 선생님 시연 로봇",
+      "currentStage": "build"
+    },
+    {
+      "groupId": "group-2",
+      "blueprint": "딱딱거리는 턱 — 악어",
+      "currentStage": "build",
+      "stuckSince": "2026-07-19T12:51:32.495Z",
+      "activeConcept": "torque"
+    },
+    {
+      "groupId": "group-3",
+      "blueprint": "날개 퍼덕이기 — 드래곤",
+      "currentStage": "build",
+      "stuckSince": "2026-07-19T13:09:32.495Z",
+      "activeConcept": "center_of_mass"
+    },
+    {
+      "groupId": "group-4",
+      "blueprint": "꼬리 흔들기 — 고양이",
+      "currentStage": "build"
+    },
+    {
+      "groupId": "group-5",
+      "blueprint": "열리는 뚜껑 — 보물상자",
+      "currentStage": "iterate",
+      "stuckSince": "2026-07-19T12:54:32.495Z",
+      "activeConcept": "circuit"
+    },
+    {
+      "groupId": "group-6",
+      "blueprint": "쪼아대는 부리 — 딱따구리",
+      "currentStage": "iterate"
+    },
+    {
+      "groupId": "group-7",
+      "blueprint": "딱딱거리는 턱 — 상어",
+      "currentStage": "iterate",
+      "stuckSince": "2026-07-19T13:12:32.495Z",
+      "activeConcept": "pivot_support_return"
+    },
+    {
+      "groupId": "group-8",
+      "blueprint": "손 흔들며 인사 — 우주 로봇",
+      "currentStage": "iterate"
+    },
+    {
+      "groupId": "group-9",
+      "blueprint": "두더지 팝업 — 로켓",
+      "currentStage": "iterate"
+    },
+    {
+      "groupId": "group-10",
+      "blueprint": "끄덕이는 머리 — 토끼",
+      "currentStage": "iterate"
+    },
+    {
+      "groupId": "group-11",
+      "blueprint": "날개 퍼덕이기 — 나비",
+      "currentStage": "iterate"
+    },
+    {
+      "groupId": "group-12",
+      "blueprint": "열리는 뚜껑 — 쓰레기통 괴물",
+      "currentStage": "iterate"
+    }
+  ],
+  "interactions": [
+    {
+      "id": "seed-001",
+      "groupId": "group-2",
+      "timestamp": "2026-07-19T12:02:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
+        "hypothesisChoices": [
+          "전기가 들어오는 길이 끊긴 것 같아요",
+          "숫자가 너무 작은 것 같아요",
+          "팔이 너무 가벼운 것 같아요"
+        ],
+        "nextExperiment": "빨간 선을 원래 자리에 다시 꽂고 같은 숫자 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "power"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-002",
+      "groupId": "group-2",
+      "timestamp": "2026-07-19T12:16:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
+        "hypothesisChoices": [
+          "명령이 가는 길만 끊긴 것 같아요",
+          "전기가 모두 끊긴 것 같아요",
+          "서보 팔이 너무 긴 것 같아요"
+        ],
+        "nextExperiment": "주황 선만 다시 꽂은 뒤 30과 150을 차례로 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "circuit",
+        "chip"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-003",
+      "groupId": "group-2",
+      "timestamp": "2026-07-19T12:29:32.495Z",
+      "symptom": "twitch_only",
+      "aiResponse": {
+        "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
+        "hypothesisChoices": [
+          "끝의 무게가 모터 힘을 이기는 것 같아요",
+          "주황 선이 명령을 두 번 보내는 것 같아요",
+          "빨간 선 색이 맞지 않는 것 같아요"
+        ],
+        "nextExperiment": "종이클립을 하나씩 빼면서 같은 각도 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "torque",
+        "center_of_mass"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-004",
+      "groupId": "group-3",
+      "timestamp": "2026-07-19T12:03:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
+        "hypothesisChoices": [
+          "전기가 들어오는 길이 끊긴 것 같아요",
+          "숫자가 너무 작은 것 같아요",
+          "팔이 너무 가벼운 것 같아요"
+        ],
+        "nextExperiment": "빨간 선을 원래 자리에 다시 꽂고 같은 숫자 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "power"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-005",
+      "groupId": "group-3",
+      "timestamp": "2026-07-19T12:17:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
+        "hypothesisChoices": [
+          "명령이 가는 길만 끊긴 것 같아요",
+          "전기가 모두 끊긴 것 같아요",
+          "서보 팔이 너무 긴 것 같아요"
+        ],
+        "nextExperiment": "주황 선만 다시 꽂은 뒤 30과 150을 차례로 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "circuit",
+        "chip"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-006",
+      "groupId": "group-3",
+      "timestamp": "2026-07-19T12:30:32.495Z",
+      "symptom": "twitch_only",
+      "aiResponse": {
+        "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
+        "hypothesisChoices": [
+          "끝의 무게가 모터 힘을 이기는 것 같아요",
+          "주황 선이 명령을 두 번 보내는 것 같아요",
+          "빨간 선 색이 맞지 않는 것 같아요"
+        ],
+        "nextExperiment": "종이클립을 하나씩 빼면서 같은 각도 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "torque",
+        "center_of_mass"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-007",
+      "groupId": "group-4",
+      "timestamp": "2026-07-19T12:04:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
+        "hypothesisChoices": [
+          "전기가 들어오는 길이 끊긴 것 같아요",
+          "숫자가 너무 작은 것 같아요",
+          "팔이 너무 가벼운 것 같아요"
+        ],
+        "nextExperiment": "빨간 선을 원래 자리에 다시 꽂고 같은 숫자 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "power"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-008",
+      "groupId": "group-4",
+      "timestamp": "2026-07-19T12:18:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
+        "hypothesisChoices": [
+          "명령이 가는 길만 끊긴 것 같아요",
+          "전기가 모두 끊긴 것 같아요",
+          "서보 팔이 너무 긴 것 같아요"
+        ],
+        "nextExperiment": "주황 선만 다시 꽂은 뒤 30과 150을 차례로 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 1,
+      "experimentResult": "failed",
+      "conceptTags": [
+        "circuit",
+        "chip"
+      ],
+      "resolved": false,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-009",
+      "groupId": "group-4",
+      "timestamp": "2026-07-19T12:31:32.495Z",
+      "symptom": "twitch_only",
+      "aiResponse": {
+        "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
+        "hypothesisChoices": [
+          "끝의 무게가 모터 힘을 이기는 것 같아요",
+          "주황 선이 명령을 두 번 보내는 것 같아요",
+          "빨간 선 색이 맞지 않는 것 같아요"
+        ],
+        "nextExperiment": "종이클립을 하나씩 빼면서 같은 각도 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "torque",
+        "center_of_mass"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-010",
+      "groupId": "group-5",
+      "timestamp": "2026-07-19T12:05:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
+        "hypothesisChoices": [
+          "전기가 들어오는 길이 끊긴 것 같아요",
+          "숫자가 너무 작은 것 같아요",
+          "팔이 너무 가벼운 것 같아요"
+        ],
+        "nextExperiment": "빨간 선을 원래 자리에 다시 꽂고 같은 숫자 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "power"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-011",
+      "groupId": "group-5",
+      "timestamp": "2026-07-19T12:19:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
+        "hypothesisChoices": [
+          "명령이 가는 길만 끊긴 것 같아요",
+          "전기가 모두 끊긴 것 같아요",
+          "서보 팔이 너무 긴 것 같아요"
+        ],
+        "nextExperiment": "주황 선만 다시 꽂은 뒤 30과 150을 차례로 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "circuit",
+        "chip"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-012",
+      "groupId": "group-5",
+      "timestamp": "2026-07-19T12:32:32.495Z",
+      "symptom": "twitch_only",
+      "aiResponse": {
+        "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
+        "hypothesisChoices": [
+          "끝의 무게가 모터 힘을 이기는 것 같아요",
+          "주황 선이 명령을 두 번 보내는 것 같아요",
+          "빨간 선 색이 맞지 않는 것 같아요"
+        ],
+        "nextExperiment": "종이클립을 하나씩 빼면서 같은 각도 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "torque",
+        "center_of_mass"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-013",
+      "groupId": "group-6",
+      "timestamp": "2026-07-19T12:06:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
+        "hypothesisChoices": [
+          "전기가 들어오는 길이 끊긴 것 같아요",
+          "숫자가 너무 작은 것 같아요",
+          "팔이 너무 가벼운 것 같아요"
+        ],
+        "nextExperiment": "빨간 선을 원래 자리에 다시 꽂고 같은 숫자 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "power"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-014",
+      "groupId": "group-6",
+      "timestamp": "2026-07-19T12:20:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
+        "hypothesisChoices": [
+          "명령이 가는 길만 끊긴 것 같아요",
+          "전기가 모두 끊긴 것 같아요",
+          "서보 팔이 너무 긴 것 같아요"
+        ],
+        "nextExperiment": "주황 선만 다시 꽂은 뒤 30과 150을 차례로 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "circuit",
+        "chip"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-015",
+      "groupId": "group-6",
+      "timestamp": "2026-07-19T12:33:32.495Z",
+      "symptom": "twitch_only",
+      "aiResponse": {
+        "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
+        "hypothesisChoices": [
+          "끝의 무게가 모터 힘을 이기는 것 같아요",
+          "주황 선이 명령을 두 번 보내는 것 같아요",
+          "빨간 선 색이 맞지 않는 것 같아요"
+        ],
+        "nextExperiment": "종이클립을 하나씩 빼면서 같은 각도 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "torque",
+        "center_of_mass"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-016",
+      "groupId": "group-7",
+      "timestamp": "2026-07-19T12:07:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
+        "hypothesisChoices": [
+          "전기가 들어오는 길이 끊긴 것 같아요",
+          "숫자가 너무 작은 것 같아요",
+          "팔이 너무 가벼운 것 같아요"
+        ],
+        "nextExperiment": "빨간 선을 원래 자리에 다시 꽂고 같은 숫자 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "power"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-017",
+      "groupId": "group-7",
+      "timestamp": "2026-07-19T12:21:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
+        "hypothesisChoices": [
+          "명령이 가는 길만 끊긴 것 같아요",
+          "전기가 모두 끊긴 것 같아요",
+          "서보 팔이 너무 긴 것 같아요"
+        ],
+        "nextExperiment": "주황 선만 다시 꽂은 뒤 30과 150을 차례로 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "circuit",
+        "chip"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-018",
+      "groupId": "group-7",
+      "timestamp": "2026-07-19T12:34:32.495Z",
+      "symptom": "twitch_only",
+      "aiResponse": {
+        "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
+        "hypothesisChoices": [
+          "끝의 무게가 모터 힘을 이기는 것 같아요",
+          "주황 선이 명령을 두 번 보내는 것 같아요",
+          "빨간 선 색이 맞지 않는 것 같아요"
+        ],
+        "nextExperiment": "종이클립을 하나씩 빼면서 같은 각도 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "torque",
+        "center_of_mass"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-019",
+      "groupId": "group-8",
+      "timestamp": "2026-07-19T12:08:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
+        "hypothesisChoices": [
+          "전기가 들어오는 길이 끊긴 것 같아요",
+          "숫자가 너무 작은 것 같아요",
+          "팔이 너무 가벼운 것 같아요"
+        ],
+        "nextExperiment": "빨간 선을 원래 자리에 다시 꽂고 같은 숫자 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "power"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-020",
+      "groupId": "group-8",
+      "timestamp": "2026-07-19T12:22:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
+        "hypothesisChoices": [
+          "명령이 가는 길만 끊긴 것 같아요",
+          "전기가 모두 끊긴 것 같아요",
+          "서보 팔이 너무 긴 것 같아요"
+        ],
+        "nextExperiment": "주황 선만 다시 꽂은 뒤 30과 150을 차례로 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 1,
+      "experimentResult": "failed",
+      "conceptTags": [
+        "circuit",
+        "chip"
+      ],
+      "resolved": false,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-021",
+      "groupId": "group-8",
+      "timestamp": "2026-07-19T12:35:32.495Z",
+      "symptom": "twitch_only",
+      "aiResponse": {
+        "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
+        "hypothesisChoices": [
+          "끝의 무게가 모터 힘을 이기는 것 같아요",
+          "주황 선이 명령을 두 번 보내는 것 같아요",
+          "빨간 선 색이 맞지 않는 것 같아요"
+        ],
+        "nextExperiment": "종이클립을 하나씩 빼면서 같은 각도 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "torque",
+        "center_of_mass"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-022",
+      "groupId": "group-9",
+      "timestamp": "2026-07-19T12:09:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
+        "hypothesisChoices": [
+          "전기가 들어오는 길이 끊긴 것 같아요",
+          "숫자가 너무 작은 것 같아요",
+          "팔이 너무 가벼운 것 같아요"
+        ],
+        "nextExperiment": "빨간 선을 원래 자리에 다시 꽂고 같은 숫자 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "power"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-023",
+      "groupId": "group-9",
+      "timestamp": "2026-07-19T12:23:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
+        "hypothesisChoices": [
+          "명령이 가는 길만 끊긴 것 같아요",
+          "전기가 모두 끊긴 것 같아요",
+          "서보 팔이 너무 긴 것 같아요"
+        ],
+        "nextExperiment": "주황 선만 다시 꽂은 뒤 30과 150을 차례로 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "circuit",
+        "chip"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-024",
+      "groupId": "group-9",
+      "timestamp": "2026-07-19T12:36:32.495Z",
+      "symptom": "twitch_only",
+      "aiResponse": {
+        "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
+        "hypothesisChoices": [
+          "끝의 무게가 모터 힘을 이기는 것 같아요",
+          "주황 선이 명령을 두 번 보내는 것 같아요",
+          "빨간 선 색이 맞지 않는 것 같아요"
+        ],
+        "nextExperiment": "종이클립을 하나씩 빼면서 같은 각도 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "torque",
+        "center_of_mass"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-025",
+      "groupId": "group-10",
+      "timestamp": "2026-07-19T12:10:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
+        "hypothesisChoices": [
+          "전기가 들어오는 길이 끊긴 것 같아요",
+          "숫자가 너무 작은 것 같아요",
+          "팔이 너무 가벼운 것 같아요"
+        ],
+        "nextExperiment": "빨간 선을 원래 자리에 다시 꽂고 같은 숫자 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "power"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-026",
+      "groupId": "group-10",
+      "timestamp": "2026-07-19T12:24:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
+        "hypothesisChoices": [
+          "명령이 가는 길만 끊긴 것 같아요",
+          "전기가 모두 끊긴 것 같아요",
+          "서보 팔이 너무 긴 것 같아요"
+        ],
+        "nextExperiment": "주황 선만 다시 꽂은 뒤 30과 150을 차례로 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "circuit",
+        "chip"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-027",
+      "groupId": "group-10",
+      "timestamp": "2026-07-19T12:37:32.495Z",
+      "symptom": "twitch_only",
+      "aiResponse": {
+        "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
+        "hypothesisChoices": [
+          "끝의 무게가 모터 힘을 이기는 것 같아요",
+          "주황 선이 명령을 두 번 보내는 것 같아요",
+          "빨간 선 색이 맞지 않는 것 같아요"
+        ],
+        "nextExperiment": "종이클립을 하나씩 빼면서 같은 각도 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "torque",
+        "center_of_mass"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-028",
+      "groupId": "group-11",
+      "timestamp": "2026-07-19T12:11:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
+        "hypothesisChoices": [
+          "전기가 들어오는 길이 끊긴 것 같아요",
+          "숫자가 너무 작은 것 같아요",
+          "팔이 너무 가벼운 것 같아요"
+        ],
+        "nextExperiment": "빨간 선을 원래 자리에 다시 꽂고 같은 숫자 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "power"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-029",
+      "groupId": "group-11",
+      "timestamp": "2026-07-19T12:25:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
+        "hypothesisChoices": [
+          "명령이 가는 길만 끊긴 것 같아요",
+          "전기가 모두 끊긴 것 같아요",
+          "서보 팔이 너무 긴 것 같아요"
+        ],
+        "nextExperiment": "주황 선만 다시 꽂은 뒤 30과 150을 차례로 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "circuit",
+        "chip"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-030",
+      "groupId": "group-11",
+      "timestamp": "2026-07-19T12:38:32.495Z",
+      "symptom": "twitch_only",
+      "aiResponse": {
+        "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
+        "hypothesisChoices": [
+          "끝의 무게가 모터 힘을 이기는 것 같아요",
+          "주황 선이 명령을 두 번 보내는 것 같아요",
+          "빨간 선 색이 맞지 않는 것 같아요"
+        ],
+        "nextExperiment": "종이클립을 하나씩 빼면서 같은 각도 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "torque",
+        "center_of_mass"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-031",
+      "groupId": "group-12",
+      "timestamp": "2026-07-19T12:12:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
+        "hypothesisChoices": [
+          "전기가 들어오는 길이 끊긴 것 같아요",
+          "숫자가 너무 작은 것 같아요",
+          "팔이 너무 가벼운 것 같아요"
+        ],
+        "nextExperiment": "빨간 선을 원래 자리에 다시 꽂고 같은 숫자 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "power"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-032",
+      "groupId": "group-12",
+      "timestamp": "2026-07-19T12:26:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
+        "hypothesisChoices": [
+          "명령이 가는 길만 끊긴 것 같아요",
+          "전기가 모두 끊긴 것 같아요",
+          "서보 팔이 너무 긴 것 같아요"
+        ],
+        "nextExperiment": "주황 선만 다시 꽂은 뒤 30과 150을 차례로 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 1,
+      "experimentResult": "failed",
+      "conceptTags": [
+        "circuit",
+        "chip"
+      ],
+      "resolved": false,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-033",
+      "groupId": "group-12",
+      "timestamp": "2026-07-19T12:39:32.495Z",
+      "symptom": "twitch_only",
+      "aiResponse": {
+        "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
+        "hypothesisChoices": [
+          "끝의 무게가 모터 힘을 이기는 것 같아요",
+          "주황 선이 명령을 두 번 보내는 것 같아요",
+          "빨간 선 색이 맞지 않는 것 같아요"
+        ],
+        "nextExperiment": "종이클립을 하나씩 빼면서 같은 각도 90을 보내 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "torque",
+        "center_of_mass"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-034",
+      "groupId": "group-2",
+      "timestamp": "2026-07-19T12:51:32.495Z",
+      "symptom": "twitch_only",
+      "studentText": "이것저것 바꿨는데 그대로예요",
+      "aiResponse": {
+        "observation": "긴 악어 턱이 떨리지만 끝까지 올라가지 않아요.",
+        "hypothesisChoices": [
+          "턱 길이가 길어 힘이 부족한 것 같아요",
+          "코드 숫자가 너무 작은 것 같아요",
+          "테이프 색이 움직임을 막는 것 같아요"
+        ],
+        "nextExperiment": "턱을 절반 길이 종이로 바꿔 같은 각도를 보내 보세요.",
+        "confidence": "medium"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "failed",
+      "conceptTags": [
+        "torque"
+      ],
+      "resolved": false,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-035",
+      "groupId": "group-2",
+      "timestamp": "2026-07-19T12:55:32.495Z",
+      "symptom": "twitch_only",
+      "aiResponse": {
+        "observation": "긴 악어 턱이 떨리지만 끝까지 올라가지 않아요.",
+        "hypothesisChoices": [
+          "턱 길이가 길어 힘이 부족한 것 같아요",
+          "코드 숫자가 너무 작은 것 같아요",
+          "테이프 색이 움직임을 막는 것 같아요"
+        ],
+        "nextExperiment": "턱을 절반 길이 종이로 바꿔 같은 각도를 보내 보세요.",
+        "confidence": "medium"
+      },
+      "selectedHypothesis": "dont_know",
+      "experimentResult": "failed",
+      "conceptTags": [
+        "torque"
+      ],
+      "resolved": false,
+      "escalationLevel": 1
+    },
+    {
+      "id": "seed-036",
+      "groupId": "group-2",
+      "timestamp": "2026-07-19T12:59:32.495Z",
+      "symptom": "twitch_only",
+      "aiResponse": {
+        "observation": "긴 악어 턱이 떨리지만 끝까지 올라가지 않아요.",
+        "hypothesisChoices": [
+          "턱 길이가 길어 힘이 부족한 것 같아요",
+          "코드 숫자가 너무 작은 것 같아요",
+          "테이프 색이 움직임을 막는 것 같아요"
+        ],
+        "nextExperiment": "턱을 절반 길이 종이로 바꿔 같은 각도를 보내 보세요.",
+        "confidence": "medium"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "failed",
+      "conceptTags": [
+        "torque"
+      ],
+      "resolved": false,
+      "escalationLevel": 1
+    },
+    {
+      "id": "seed-037",
+      "groupId": "group-2",
+      "timestamp": "2026-07-19T13:03:32.495Z",
+      "symptom": "twitch_only",
+      "aiResponse": {
+        "observation": "긴 악어 턱이 떨리지만 끝까지 올라가지 않아요.",
+        "hypothesisChoices": [
+          "턱 길이가 길어 힘이 부족한 것 같아요",
+          "코드 숫자가 너무 작은 것 같아요",
+          "테이프 색이 움직임을 막는 것 같아요"
+        ],
+        "nextExperiment": "턱을 절반 길이 종이로 바꿔 같은 각도를 보내 보세요.",
+        "confidence": "medium"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "failed",
+      "conceptTags": [
+        "torque"
+      ],
+      "resolved": false,
+      "escalationLevel": 2
+    },
+    {
+      "id": "seed-038",
+      "groupId": "group-3",
+      "timestamp": "2026-07-19T13:09:32.495Z",
+      "symptom": "sagging",
+      "studentText": "이것저것 바꿨는데 그대로예요",
+      "aiResponse": {
+        "observation": "드래곤 날개 끝의 장식과 스테이플러 심 쪽으로 무게가 몰려 있어요.",
+        "hypothesisChoices": [
+          "날개 끝의 숨은 무게가 너무 큰 것 같아요",
+          "코드 숫자가 너무 작은 것 같아요",
+          "테이프 색이 움직임을 막는 것 같아요"
+        ],
+        "nextExperiment": "장식을 떼고 날개 뿌리 쪽에 테이프로 붙여 다시 움직여 보세요.",
+        "confidence": "medium"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "failed",
+      "conceptTags": [
+        "center_of_mass",
+        "torque"
+      ],
+      "resolved": false,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-039",
+      "groupId": "group-3",
+      "timestamp": "2026-07-19T13:13:32.495Z",
+      "symptom": "sagging",
+      "aiResponse": {
+        "observation": "드래곤 날개 끝의 장식과 스테이플러 심 쪽으로 무게가 몰려 있어요.",
+        "hypothesisChoices": [
+          "날개 끝의 숨은 무게가 너무 큰 것 같아요",
+          "코드 숫자가 너무 작은 것 같아요",
+          "테이프 색이 움직임을 막는 것 같아요"
+        ],
+        "nextExperiment": "장식을 떼고 날개 뿌리 쪽에 테이프로 붙여 다시 움직여 보세요.",
+        "confidence": "medium"
+      },
+      "selectedHypothesis": "dont_know",
+      "experimentResult": "failed",
+      "conceptTags": [
+        "center_of_mass",
+        "torque"
+      ],
+      "resolved": false,
+      "escalationLevel": 1
+    },
+    {
+      "id": "seed-040",
+      "groupId": "group-5",
+      "timestamp": "2026-07-19T12:54:32.495Z",
+      "symptom": "not_moving",
+      "studentText": "이것저것 바꿨는데 그대로예요",
+      "aiResponse": {
+        "observation": "전원 불은 켜졌지만 배럴잭의 +와 -가 브레드보드 길로 이어지지 않았어요.",
+        "hypothesisChoices": [
+          "배럴잭 전기가 보드까지 오지 않는 것 같아요",
+          "코드 숫자가 너무 작은 것 같아요",
+          "테이프 색이 움직임을 막는 것 같아요"
+        ],
+        "nextExperiment": "+/- 나사 단자에 선을 연결하고 멀티미터로 먼저 확인해 보세요.",
+        "confidence": "medium"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "failed",
+      "conceptTags": [
+        "circuit"
+      ],
+      "resolved": false,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-041",
+      "groupId": "group-5",
+      "timestamp": "2026-07-19T12:58:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "전원 불은 켜졌지만 배럴잭의 +와 -가 브레드보드 길로 이어지지 않았어요.",
+        "hypothesisChoices": [
+          "배럴잭 전기가 보드까지 오지 않는 것 같아요",
+          "코드 숫자가 너무 작은 것 같아요",
+          "테이프 색이 움직임을 막는 것 같아요"
+        ],
+        "nextExperiment": "+/- 나사 단자에 선을 연결하고 멀티미터로 먼저 확인해 보세요.",
+        "confidence": "medium"
+      },
+      "selectedHypothesis": "dont_know",
+      "experimentResult": "failed",
+      "conceptTags": [
+        "circuit"
+      ],
+      "resolved": false,
+      "escalationLevel": 1
+    },
+    {
+      "id": "seed-042",
+      "groupId": "group-5",
+      "timestamp": "2026-07-19T13:02:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "전원 불은 켜졌지만 배럴잭의 +와 -가 브레드보드 길로 이어지지 않았어요.",
+        "hypothesisChoices": [
+          "배럴잭 전기가 보드까지 오지 않는 것 같아요",
+          "코드 숫자가 너무 작은 것 같아요",
+          "테이프 색이 움직임을 막는 것 같아요"
+        ],
+        "nextExperiment": "+/- 나사 단자에 선을 연결하고 멀티미터로 먼저 확인해 보세요.",
+        "confidence": "low"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "failed",
+      "conceptTags": [
+        "circuit"
+      ],
+      "resolved": false,
+      "escalationLevel": 1
+    },
+    {
+      "id": "seed-043",
+      "groupId": "group-5",
+      "timestamp": "2026-07-19T13:06:32.495Z",
+      "symptom": "not_moving",
+      "aiResponse": {
+        "observation": "전원 불은 켜졌지만 배럴잭의 +와 -가 브레드보드 길로 이어지지 않았어요.",
+        "hypothesisChoices": [
+          "배럴잭 전기가 보드까지 오지 않는 것 같아요",
+          "코드 숫자가 너무 작은 것 같아요",
+          "테이프 색이 움직임을 막는 것 같아요"
+        ],
+        "nextExperiment": "+/- 나사 단자에 선을 연결하고 멀티미터로 먼저 확인해 보세요.",
+        "confidence": "low"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "failed",
+      "conceptTags": [
+        "circuit"
+      ],
+      "resolved": false,
+      "escalationLevel": 2
+    },
+    {
+      "id": "seed-044",
+      "groupId": "group-7",
+      "timestamp": "2026-07-19T13:12:32.495Z",
+      "symptom": "no_return",
+      "studentText": "이것저것 바꿨는데 그대로예요",
+      "aiResponse": {
+        "observation": "상어 턱의 축은 돌지만 턱을 다시 닫아 주는 연결은 보이지 않아요.",
+        "hypothesisChoices": [
+          "돌아오게 당기는 힘이 없는 것 같아요",
+          "코드 숫자가 너무 작은 것 같아요",
+          "테이프 색이 움직임을 막는 것 같아요"
+        ],
+        "nextExperiment": "고무줄을 느슨하게 하나 걸고 손으로 턱을 열었다 놓아 보세요.",
+        "confidence": "medium"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "failed",
+      "conceptTags": [
+        "pivot_support_return"
+      ],
+      "resolved": false,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-045",
+      "groupId": "group-7",
+      "timestamp": "2026-07-19T13:16:32.495Z",
+      "symptom": "no_return",
+      "aiResponse": {
+        "observation": "상어 턱의 축은 돌지만 턱을 다시 닫아 주는 연결은 보이지 않아요.",
+        "hypothesisChoices": [
+          "돌아오게 당기는 힘이 없는 것 같아요",
+          "코드 숫자가 너무 작은 것 같아요",
+          "테이프 색이 움직임을 막는 것 같아요"
+        ],
+        "nextExperiment": "고무줄을 느슨하게 하나 걸고 손으로 턱을 열었다 놓아 보세요.",
+        "confidence": "medium"
+      },
+      "selectedHypothesis": "dont_know",
+      "experimentResult": "failed",
+      "conceptTags": [
+        "pivot_support_return"
+      ],
+      "resolved": false,
+      "escalationLevel": 1
+    },
+    {
+      "id": "seed-046",
+      "groupId": "group-4",
+      "timestamp": "2026-07-19T13:04:32.495Z",
+      "symptom": "wrong_direction",
+      "studentText": "반대 움직임을 인사 동작으로 써 봤어요",
+      "aiResponse": {
+        "observation": "고양이 꼬리는 움직이지만 기대한 방향과 반대로 돌아가요.",
+        "hypothesisChoices": [
+          "시작 각도와 끝 각도가 바뀐 것 같아요",
+          "전원선이 약한 것 같아요",
+          "꼬리가 너무 가벼운 것 같아요"
+        ],
+        "nextExperiment": "30과 150을 입력한 뒤 각각 꼬리가 향한 쪽을 종이에 화살표로 그려 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "chip"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-047",
+      "groupId": "group-6",
+      "timestamp": "2026-07-19T13:07:32.495Z",
+      "symptom": "not_moving",
+      "studentText": "케이블을 한 시간 바꿔 보고 칩을 바꾸니 됐어요",
+      "aiResponse": {
+        "observation": "같은 케이블과 코드로 정상 칩은 연결되지만 이 칩만 업로드가 시작되지 않아요.",
+        "hypothesisChoices": [
+          "칩 자체를 바꿔 비교해야 할 것 같아요",
+          "부리 길이를 줄여야 할 것 같아요",
+          "고무줄을 더 세게 걸어야 할 것 같아요"
+        ],
+        "nextExperiment": "케이블과 코드는 그대로 두고 정상 칩만 바꿔 꽂아 업로드해 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "chip"
+      ],
+      "resolved": true,
+      "escalationLevel": 2
+    },
+    {
+      "id": "seed-048",
+      "groupId": "group-8",
+      "timestamp": "2026-07-19T13:10:32.495Z",
+      "symptom": "weird_noise",
+      "studentText": "모터 전원을 따로 연결하니 셋 다 움직여요",
+      "aiResponse": {
+        "observation": "세 서보가 동시에 시작할 때 칩 불이 잠깐 어두워지고 소리가 나요.",
+        "hypothesisChoices": [
+          "모터가 한꺼번에 전기를 많이 쓰는 것 같아요",
+          "팔 색이 서로 다른 것 같아요",
+          "각도 숫자가 너무 예쁜 것 같아요"
+        ],
+        "nextExperiment": "서보를 하나만 연결했을 때와 세 개 연결했을 때 칩 불을 비교해 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "power"
+      ],
+      "resolved": true,
+      "escalationLevel": 1
+    },
+    {
+      "id": "seed-049",
+      "groupId": "group-9",
+      "timestamp": "2026-07-19T13:13:32.495Z",
+      "symptom": "not_moving",
+      "studentText": "옆 줄로 옮기니까 바로 됐어요",
+      "aiResponse": {
+        "observation": "브레드보드의 한쪽 전원 레일에서만 전기가 이어지지 않아요.",
+        "hypothesisChoices": [
+          "보드 안쪽 길이 끊어진 것 같아요",
+          "로켓이 너무 가벼운 것 같아요",
+          "코드 글씨가 작은 것 같아요"
+        ],
+        "nextExperiment": "같은 회로를 옆 전원 레일로 통째로 옮겨 다시 켜 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "circuit"
+      ],
+      "resolved": true,
+      "escalationLevel": 1
+    },
+    {
+      "id": "seed-050",
+      "groupId": "group-10",
+      "timestamp": "2026-07-19T13:14:32.495Z",
+      "symptom": "sagging",
+      "studentText": "뼈대부터 만들고 겉모습은 나중에 붙였어요",
+      "aiResponse": {
+        "observation": "서보를 머리 안에 붙이자 머리 전체가 앞으로 기울어요.",
+        "hypothesisChoices": [
+          "무거운 서보가 축에서 너무 먼 것 같아요",
+          "숫자 90이 무거운 것 같아요",
+          "주황 선이 짧은 것 같아요"
+        ],
+        "nextExperiment": "서보를 몸통에 임시로 붙이고 가벼운 막대만 목까지 이어 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "center_of_mass"
+      ],
+      "resolved": true,
+      "escalationLevel": 1
+    },
+    {
+      "id": "seed-051",
+      "groupId": "group-11",
+      "timestamp": "2026-07-19T13:16:32.495Z",
+      "symptom": "sagging",
+      "aiResponse": {
+        "observation": "나비 날개 끝 장식 때문에 몸통의 균형점이 한쪽으로 움직였어요.",
+        "hypothesisChoices": [
+          "장식 무게가 한쪽에 몰린 것 같아요",
+          "칩이 명령을 잊은 것 같아요",
+          "고무줄 색이 다른 것 같아요"
+        ],
+        "nextExperiment": "양쪽 날개를 떼어 손가락 위에서 각각 균형을 비교해 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "center_of_mass"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    },
+    {
+      "id": "seed-052",
+      "groupId": "group-12",
+      "timestamp": "2026-07-19T13:18:32.495Z",
+      "symptom": "too_small",
+      "aiResponse": {
+        "observation": "뚜껑은 열리지만 두꺼운 겉장식을 붙인 뒤 움직이는 범위가 작아졌어요.",
+        "hypothesisChoices": [
+          "뚜껑 무게와 마찰이 커진 것 같아요",
+          "칩 불빛이 약한 것 같아요",
+          "숫자가 반대로 가는 것 같아요"
+        ],
+        "nextExperiment": "겉장식을 잠깐 떼고 같은 각도를 보내 움직인 거리를 비교해 보세요.",
+        "confidence": "high"
+      },
+      "selectedHypothesis": 0,
+      "experimentResult": "worked",
+      "conceptTags": [
+        "torque"
+      ],
+      "resolved": true,
+      "escalationLevel": 0
+    }
+  ],
+  "alerts": [],
+  "buildFormats": [
+    {
+      "id": "nod",
+      "mechanism": "끄덕이는 머리",
+      "principle": "목의 시소 축",
+      "skins": [
+        "로봇",
+        "토끼",
+        "고양이"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "jaw",
+      "mechanism": "딱딱거리는 턱",
+      "principle": "지렛대 턱 + 고무줄 원복",
+      "skins": [
+        "악어",
+        "공룡",
+        "상어"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "tail",
+      "mechanism": "꼬리 흔들기",
+      "principle": "서보혼 직접 연결",
+      "skins": [
+        "강아지",
+        "고양이"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "wave",
+      "mechanism": "손 흔들며 인사",
+      "principle": "직접 회전",
+      "skins": [
+        "로봇",
+        "곰"
+      ],
+      "difficulty": "easy"
+    },
+    {
+      "id": "beak",
+      "mechanism": "쪼아대는 부리",
+      "principle": "빠른 왕복 지렛대",
+      "skins": [
+        "딱따구리",
+        "닭"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "popup",
+      "mechanism": "두더지 팝업",
+      "principle": "회전을 상하운동으로 바꾸는 크랭크",
+      "skins": [
+        "두더지",
+        "토스트",
+        "로켓"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "lid",
+      "mechanism": "열리는 뚜껑",
+      "principle": "경첩 축",
+      "skins": [
+        "보물상자",
+        "우체통",
+        "쓰레기통 괴물"
+      ],
+      "difficulty": "medium"
+    },
+    {
+      "id": "wings",
+      "mechanism": "날개 퍼덕이기",
+      "principle": "하나의 서보와 두 링크",
+      "skins": [
+        "새",
+        "나비",
+        "드래곤"
+      ],
+      "difficulty": "challenge"
+    }
+  ]
+}
