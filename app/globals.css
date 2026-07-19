@@ -246,6 +246,11 @@ em { color: var(--green); font-style: normal; }
 .timeline-content { min-width: 0; padding: 0 0 0 2px; }
 .timeline-meta { display: flex; justify-content: space-between; color: #8a908c; font-size: 9px; font-weight: 750; }
 .timeline-content p { margin: 7px 0 9px; color: #45514b; font-size: 11px; line-height: 1.55; }
+.timeline-photo-button { display: block; width: 112px; height: 76px; margin: 8px 0; padding: 0; overflow: hidden; border: 1px solid #dfe3dd; border-radius: 10px; background: #edf0eb; cursor: zoom-in; }
+.timeline-photo-button img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo-lightbox { position: fixed; inset: 0; z-index: 80; display: grid; padding: 28px; background: rgb(13 22 18 / .82); cursor: zoom-out; place-items: center; backdrop-filter: blur(8px); }
+.photo-lightbox > img { display: block; max-width: min(900px, 92vw); max-height: 88vh; border-radius: 16px; box-shadow: 0 24px 70px rgb(0 0 0 / .38); object-fit: contain; }
+.photo-lightbox > button { position: fixed; top: 20px; right: 22px; display: grid; width: 38px; height: 38px; border: 1px solid rgb(255 255 255 / .26); border-radius: 12px; background: rgb(255 255 255 / .12); color: white; cursor: pointer; place-items: center; font-size: 24px; }
 .timeline-tags { display: flex; gap: 5px; flex-wrap: wrap; }
 .timeline-tags > span:not(.concept-chip) { padding: 4px 7px; border-radius: 6px; background: #f0f2ef; color: #6a746e; font-size: 8px; font-weight: 700; }
 .empty-log { position: relative; z-index: 2; padding: 35px; border: 1px dashed #d8ddd6; border-radius: 15px; background: white; color: #89918c; text-align: center; }

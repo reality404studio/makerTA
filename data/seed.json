@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-19T13:22:32.495Z",
+  "generatedAt": "2026-07-19T14:41:20.036Z",
   "groups": [
     {
       "groupId": "group-1",
@@ -10,14 +10,14 @@
       "groupId": "group-2",
       "blueprint": "딱딱거리는 턱 — 악어",
       "currentStage": "build",
-      "stuckSince": "2026-07-19T12:51:32.495Z",
+      "stuckSince": "2026-07-19T14:10:20.036Z",
       "activeConcept": "torque"
     },
     {
       "groupId": "group-3",
       "blueprint": "날개 퍼덕이기 — 드래곤",
       "currentStage": "build",
-      "stuckSince": "2026-07-19T13:09:32.495Z",
+      "stuckSince": "2026-07-19T14:28:20.036Z",
       "activeConcept": "center_of_mass"
     },
     {
@@ -29,7 +29,7 @@
       "groupId": "group-5",
       "blueprint": "열리는 뚜껑 — 보물상자",
       "currentStage": "iterate",
-      "stuckSince": "2026-07-19T12:54:32.495Z",
+      "stuckSince": "2026-07-19T14:13:20.036Z",
       "activeConcept": "circuit"
     },
     {
@@ -41,7 +41,7 @@
       "groupId": "group-7",
       "blueprint": "딱딱거리는 턱 — 상어",
       "currentStage": "iterate",
-      "stuckSince": "2026-07-19T13:12:32.495Z",
+      "stuckSince": "2026-07-19T14:31:20.036Z",
       "activeConcept": "pivot_support_return"
     },
     {
@@ -74,7 +74,7 @@
     {
       "id": "seed-001",
       "groupId": "group-2",
-      "timestamp": "2026-07-19T12:02:32.495Z",
+      "timestamp": "2026-07-19T13:21:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
@@ -97,7 +97,7 @@
     {
       "id": "seed-002",
       "groupId": "group-2",
-      "timestamp": "2026-07-19T12:16:32.495Z",
+      "timestamp": "2026-07-19T13:35:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
@@ -121,7 +121,7 @@
     {
       "id": "seed-003",
       "groupId": "group-2",
-      "timestamp": "2026-07-19T12:29:32.495Z",
+      "timestamp": "2026-07-19T13:48:20.036Z",
       "symptom": "twitch_only",
       "aiResponse": {
         "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
@@ -145,7 +145,7 @@
     {
       "id": "seed-004",
       "groupId": "group-3",
-      "timestamp": "2026-07-19T12:03:32.495Z",
+      "timestamp": "2026-07-19T13:22:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
@@ -168,7 +168,7 @@
     {
       "id": "seed-005",
       "groupId": "group-3",
-      "timestamp": "2026-07-19T12:17:32.495Z",
+      "timestamp": "2026-07-19T13:36:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
@@ -192,7 +192,7 @@
     {
       "id": "seed-006",
       "groupId": "group-3",
-      "timestamp": "2026-07-19T12:30:32.495Z",
+      "timestamp": "2026-07-19T13:49:20.036Z",
       "symptom": "twitch_only",
       "aiResponse": {
         "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
@@ -216,7 +216,7 @@
     {
       "id": "seed-007",
       "groupId": "group-4",
-      "timestamp": "2026-07-19T12:04:32.495Z",
+      "timestamp": "2026-07-19T13:23:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
@@ -239,7 +239,7 @@
     {
       "id": "seed-008",
       "groupId": "group-4",
-      "timestamp": "2026-07-19T12:18:32.495Z",
+      "timestamp": "2026-07-19T13:37:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
@@ -263,7 +263,7 @@
     {
       "id": "seed-009",
       "groupId": "group-4",
-      "timestamp": "2026-07-19T12:31:32.495Z",
+      "timestamp": "2026-07-19T13:50:20.036Z",
       "symptom": "twitch_only",
       "aiResponse": {
         "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
@@ -287,7 +287,7 @@
     {
       "id": "seed-010",
       "groupId": "group-5",
-      "timestamp": "2026-07-19T12:05:32.495Z",
+      "timestamp": "2026-07-19T13:24:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
@@ -310,7 +310,7 @@
     {
       "id": "seed-011",
       "groupId": "group-5",
-      "timestamp": "2026-07-19T12:19:32.495Z",
+      "timestamp": "2026-07-19T13:38:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
@@ -334,7 +334,7 @@
     {
       "id": "seed-012",
       "groupId": "group-5",
-      "timestamp": "2026-07-19T12:32:32.495Z",
+      "timestamp": "2026-07-19T13:51:20.036Z",
       "symptom": "twitch_only",
       "aiResponse": {
         "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
@@ -358,7 +358,7 @@
     {
       "id": "seed-013",
       "groupId": "group-6",
-      "timestamp": "2026-07-19T12:06:32.495Z",
+      "timestamp": "2026-07-19T13:25:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
@@ -381,7 +381,7 @@
     {
       "id": "seed-014",
       "groupId": "group-6",
-      "timestamp": "2026-07-19T12:20:32.495Z",
+      "timestamp": "2026-07-19T13:39:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
@@ -405,7 +405,7 @@
     {
       "id": "seed-015",
       "groupId": "group-6",
-      "timestamp": "2026-07-19T12:33:32.495Z",
+      "timestamp": "2026-07-19T13:52:20.036Z",
       "symptom": "twitch_only",
       "aiResponse": {
         "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
@@ -429,7 +429,7 @@
     {
       "id": "seed-016",
       "groupId": "group-7",
-      "timestamp": "2026-07-19T12:07:32.495Z",
+      "timestamp": "2026-07-19T13:26:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
@@ -452,7 +452,7 @@
     {
       "id": "seed-017",
       "groupId": "group-7",
-      "timestamp": "2026-07-19T12:21:32.495Z",
+      "timestamp": "2026-07-19T13:40:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
@@ -476,7 +476,7 @@
     {
       "id": "seed-018",
       "groupId": "group-7",
-      "timestamp": "2026-07-19T12:34:32.495Z",
+      "timestamp": "2026-07-19T13:53:20.036Z",
       "symptom": "twitch_only",
       "aiResponse": {
         "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
@@ -500,7 +500,7 @@
     {
       "id": "seed-019",
       "groupId": "group-8",
-      "timestamp": "2026-07-19T12:08:32.495Z",
+      "timestamp": "2026-07-19T13:27:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
@@ -523,7 +523,7 @@
     {
       "id": "seed-020",
       "groupId": "group-8",
-      "timestamp": "2026-07-19T12:22:32.495Z",
+      "timestamp": "2026-07-19T13:41:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
@@ -547,7 +547,7 @@
     {
       "id": "seed-021",
       "groupId": "group-8",
-      "timestamp": "2026-07-19T12:35:32.495Z",
+      "timestamp": "2026-07-19T13:54:20.036Z",
       "symptom": "twitch_only",
       "aiResponse": {
         "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
@@ -571,7 +571,7 @@
     {
       "id": "seed-022",
       "groupId": "group-9",
-      "timestamp": "2026-07-19T12:09:32.495Z",
+      "timestamp": "2026-07-19T13:28:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
@@ -594,7 +594,7 @@
     {
       "id": "seed-023",
       "groupId": "group-9",
-      "timestamp": "2026-07-19T12:23:32.495Z",
+      "timestamp": "2026-07-19T13:42:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
@@ -618,7 +618,7 @@
     {
       "id": "seed-024",
       "groupId": "group-9",
-      "timestamp": "2026-07-19T12:36:32.495Z",
+      "timestamp": "2026-07-19T13:55:20.036Z",
       "symptom": "twitch_only",
       "aiResponse": {
         "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
@@ -642,7 +642,7 @@
     {
       "id": "seed-025",
       "groupId": "group-10",
-      "timestamp": "2026-07-19T12:10:32.495Z",
+      "timestamp": "2026-07-19T13:29:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
@@ -665,7 +665,7 @@
     {
       "id": "seed-026",
       "groupId": "group-10",
-      "timestamp": "2026-07-19T12:24:32.495Z",
+      "timestamp": "2026-07-19T13:43:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
@@ -689,7 +689,7 @@
     {
       "id": "seed-027",
       "groupId": "group-10",
-      "timestamp": "2026-07-19T12:37:32.495Z",
+      "timestamp": "2026-07-19T13:56:20.036Z",
       "symptom": "twitch_only",
       "aiResponse": {
         "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
@@ -713,7 +713,7 @@
     {
       "id": "seed-028",
       "groupId": "group-11",
-      "timestamp": "2026-07-19T12:11:32.495Z",
+      "timestamp": "2026-07-19T13:30:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
@@ -736,7 +736,7 @@
     {
       "id": "seed-029",
       "groupId": "group-11",
-      "timestamp": "2026-07-19T12:25:32.495Z",
+      "timestamp": "2026-07-19T13:44:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
@@ -760,7 +760,7 @@
     {
       "id": "seed-030",
       "groupId": "group-11",
-      "timestamp": "2026-07-19T12:38:32.495Z",
+      "timestamp": "2026-07-19T13:57:20.036Z",
       "symptom": "twitch_only",
       "aiResponse": {
         "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
@@ -784,7 +784,7 @@
     {
       "id": "seed-031",
       "groupId": "group-12",
-      "timestamp": "2026-07-19T12:12:32.495Z",
+      "timestamp": "2026-07-19T13:31:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.",
@@ -807,7 +807,7 @@
     {
       "id": "seed-032",
       "groupId": "group-12",
-      "timestamp": "2026-07-19T12:26:32.495Z",
+      "timestamp": "2026-07-19T13:45:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.",
@@ -831,7 +831,7 @@
     {
       "id": "seed-033",
       "groupId": "group-12",
-      "timestamp": "2026-07-19T12:39:32.495Z",
+      "timestamp": "2026-07-19T13:58:20.036Z",
       "symptom": "twitch_only",
       "aiResponse": {
         "observation": "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.",
@@ -855,9 +855,10 @@
     {
       "id": "seed-034",
       "groupId": "group-2",
-      "timestamp": "2026-07-19T12:51:32.495Z",
+      "timestamp": "2026-07-19T14:10:20.036Z",
       "symptom": "twitch_only",
-      "studentText": "이것저것 바꿨는데 그대로예요",
+      "studentText": "턱 길이를 절반으로 줄였는데도 계속 떨려요",
+      "studentTextEn": "We shortened the jaw by half, but it still shakes.",
       "aiResponse": {
         "observation": "긴 악어 턱이 떨리지만 끝까지 올라가지 않아요.",
         "hypothesisChoices": [
@@ -879,7 +880,7 @@
     {
       "id": "seed-035",
       "groupId": "group-2",
-      "timestamp": "2026-07-19T12:55:32.495Z",
+      "timestamp": "2026-07-19T14:14:20.036Z",
       "symptom": "twitch_only",
       "aiResponse": {
         "observation": "긴 악어 턱이 떨리지만 끝까지 올라가지 않아요.",
@@ -902,7 +903,7 @@
     {
       "id": "seed-036",
       "groupId": "group-2",
-      "timestamp": "2026-07-19T12:59:32.495Z",
+      "timestamp": "2026-07-19T14:18:20.036Z",
       "symptom": "twitch_only",
       "aiResponse": {
         "observation": "긴 악어 턱이 떨리지만 끝까지 올라가지 않아요.",
@@ -925,7 +926,7 @@
     {
       "id": "seed-037",
       "groupId": "group-2",
-      "timestamp": "2026-07-19T13:03:32.495Z",
+      "timestamp": "2026-07-19T14:22:20.036Z",
       "symptom": "twitch_only",
       "aiResponse": {
         "observation": "긴 악어 턱이 떨리지만 끝까지 올라가지 않아요.",
@@ -948,9 +949,10 @@
     {
       "id": "seed-038",
       "groupId": "group-3",
-      "timestamp": "2026-07-19T13:09:32.495Z",
+      "timestamp": "2026-07-19T14:28:20.036Z",
       "symptom": "sagging",
-      "studentText": "이것저것 바꿨는데 그대로예요",
+      "studentText": "날개 끝 장식을 떼었는데도 한쪽으로 처져요",
+      "studentTextEn": "We removed the wing-tip decoration, but it still sags to one side.",
       "aiResponse": {
         "observation": "드래곤 날개 끝의 장식과 스테이플러 심 쪽으로 무게가 몰려 있어요.",
         "hypothesisChoices": [
@@ -973,7 +975,7 @@
     {
       "id": "seed-039",
       "groupId": "group-3",
-      "timestamp": "2026-07-19T13:13:32.495Z",
+      "timestamp": "2026-07-19T14:32:20.036Z",
       "symptom": "sagging",
       "aiResponse": {
         "observation": "드래곤 날개 끝의 장식과 스테이플러 심 쪽으로 무게가 몰려 있어요.",
@@ -997,9 +999,10 @@
     {
       "id": "seed-040",
       "groupId": "group-5",
-      "timestamp": "2026-07-19T12:54:32.495Z",
+      "timestamp": "2026-07-19T14:13:20.036Z",
       "symptom": "not_moving",
-      "studentText": "이것저것 바꿨는데 그대로예요",
+      "studentText": "+와 - 단자를 다시 연결했는데도 움직이지 않아요",
+      "studentTextEn": "We reconnected the + and − terminals, but it still does not move.",
       "aiResponse": {
         "observation": "전원 불은 켜졌지만 배럴잭의 +와 -가 브레드보드 길로 이어지지 않았어요.",
         "hypothesisChoices": [
@@ -1021,7 +1024,7 @@
     {
       "id": "seed-041",
       "groupId": "group-5",
-      "timestamp": "2026-07-19T12:58:32.495Z",
+      "timestamp": "2026-07-19T14:17:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "전원 불은 켜졌지만 배럴잭의 +와 -가 브레드보드 길로 이어지지 않았어요.",
@@ -1044,7 +1047,7 @@
     {
       "id": "seed-042",
       "groupId": "group-5",
-      "timestamp": "2026-07-19T13:02:32.495Z",
+      "timestamp": "2026-07-19T14:21:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "전원 불은 켜졌지만 배럴잭의 +와 -가 브레드보드 길로 이어지지 않았어요.",
@@ -1067,7 +1070,7 @@
     {
       "id": "seed-043",
       "groupId": "group-5",
-      "timestamp": "2026-07-19T13:06:32.495Z",
+      "timestamp": "2026-07-19T14:25:20.036Z",
       "symptom": "not_moving",
       "aiResponse": {
         "observation": "전원 불은 켜졌지만 배럴잭의 +와 -가 브레드보드 길로 이어지지 않았어요.",
@@ -1090,9 +1093,10 @@
     {
       "id": "seed-044",
       "groupId": "group-7",
-      "timestamp": "2026-07-19T13:12:32.495Z",
+      "timestamp": "2026-07-19T14:31:20.036Z",
       "symptom": "no_return",
-      "studentText": "이것저것 바꿨는데 그대로예요",
+      "studentText": "고무줄을 걸었는데도 턱이 끝까지 돌아오지 않아요",
+      "studentTextEn": "We added a rubber band, but the jaw still does not return all the way.",
       "aiResponse": {
         "observation": "상어 턱의 축은 돌지만 턱을 다시 닫아 주는 연결은 보이지 않아요.",
         "hypothesisChoices": [
@@ -1114,7 +1118,7 @@
     {
       "id": "seed-045",
       "groupId": "group-7",
-      "timestamp": "2026-07-19T13:16:32.495Z",
+      "timestamp": "2026-07-19T14:35:20.036Z",
       "symptom": "no_return",
       "aiResponse": {
         "observation": "상어 턱의 축은 돌지만 턱을 다시 닫아 주는 연결은 보이지 않아요.",
@@ -1137,9 +1141,10 @@
     {
       "id": "seed-046",
       "groupId": "group-4",
-      "timestamp": "2026-07-19T13:04:32.495Z",
+      "timestamp": "2026-07-19T14:23:20.036Z",
       "symptom": "wrong_direction",
       "studentText": "반대 움직임을 인사 동작으로 써 봤어요",
+      "studentTextEn": "We used the unexpected reverse motion as a greeting gesture.",
       "aiResponse": {
         "observation": "고양이 꼬리는 움직이지만 기대한 방향과 반대로 돌아가요.",
         "hypothesisChoices": [
@@ -1161,9 +1166,10 @@
     {
       "id": "seed-047",
       "groupId": "group-6",
-      "timestamp": "2026-07-19T13:07:32.495Z",
+      "timestamp": "2026-07-19T14:26:20.036Z",
       "symptom": "not_moving",
       "studentText": "케이블을 한 시간 바꿔 보고 칩을 바꾸니 됐어요",
+      "studentTextEn": "After an hour of swapping cables, it worked when we changed the chip.",
       "aiResponse": {
         "observation": "같은 케이블과 코드로 정상 칩은 연결되지만 이 칩만 업로드가 시작되지 않아요.",
         "hypothesisChoices": [
@@ -1185,9 +1191,10 @@
     {
       "id": "seed-048",
       "groupId": "group-8",
-      "timestamp": "2026-07-19T13:10:32.495Z",
+      "timestamp": "2026-07-19T14:29:20.036Z",
       "symptom": "weird_noise",
       "studentText": "모터 전원을 따로 연결하니 셋 다 움직여요",
+      "studentTextEn": "All three motors moved after we powered them separately.",
       "aiResponse": {
         "observation": "세 서보가 동시에 시작할 때 칩 불이 잠깐 어두워지고 소리가 나요.",
         "hypothesisChoices": [
@@ -1209,9 +1216,10 @@
     {
       "id": "seed-049",
       "groupId": "group-9",
-      "timestamp": "2026-07-19T13:13:32.495Z",
+      "timestamp": "2026-07-19T14:32:20.036Z",
       "symptom": "not_moving",
       "studentText": "옆 줄로 옮기니까 바로 됐어요",
+      "studentTextEn": "It worked right away when we moved the circuit to the next rail.",
       "aiResponse": {
         "observation": "브레드보드의 한쪽 전원 레일에서만 전기가 이어지지 않아요.",
         "hypothesisChoices": [
@@ -1233,9 +1241,10 @@
     {
       "id": "seed-050",
       "groupId": "group-10",
-      "timestamp": "2026-07-19T13:14:32.495Z",
+      "timestamp": "2026-07-19T14:33:20.036Z",
       "symptom": "sagging",
       "studentText": "뼈대부터 만들고 겉모습은 나중에 붙였어요",
+      "studentTextEn": "We built the frame first and added the outer skin later.",
       "aiResponse": {
         "observation": "서보를 머리 안에 붙이자 머리 전체가 앞으로 기울어요.",
         "hypothesisChoices": [
@@ -1257,7 +1266,7 @@
     {
       "id": "seed-051",
       "groupId": "group-11",
-      "timestamp": "2026-07-19T13:16:32.495Z",
+      "timestamp": "2026-07-19T14:35:20.036Z",
       "symptom": "sagging",
       "aiResponse": {
         "observation": "나비 날개 끝 장식 때문에 몸통의 균형점이 한쪽으로 움직였어요.",
@@ -1280,7 +1289,7 @@
     {
       "id": "seed-052",
       "groupId": "group-12",
-      "timestamp": "2026-07-19T13:18:32.495Z",
+      "timestamp": "2026-07-19T14:37:20.036Z",
       "symptom": "too_small",
       "aiResponse": {
         "observation": "뚜껑은 열리지만 두꺼운 겉장식을 붙인 뒤 움직이는 범위가 작아졌어요.",

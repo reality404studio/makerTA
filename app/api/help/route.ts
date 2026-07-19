@@ -45,6 +45,7 @@ export async function POST(request: Request) {
     studentText: body.studentText,
     photoDataUrl: body.photoDataUrl,
     blueprint: group.blueprint,
+    activeConcept: group.activeConcept,
     escalationLevel,
     locale,
   });
@@ -54,7 +55,7 @@ export async function POST(request: Request) {
     timestamp: new Date().toISOString(),
     symptom: body.symptom,
     ...(body.studentText ? { studentText: body.studentText } : {}),
-    ...(body.photoDataUrl ? { photoUrl: "captured-live" } : {}),
+    ...(body.photoDataUrl ? { photoUrl: body.photoDataUrl } : {}),
     aiResponse: {
       observation: diagnosis.observation,
       hypothesisChoices: diagnosis.hypothesisChoices,

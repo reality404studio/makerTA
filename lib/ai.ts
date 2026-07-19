@@ -184,6 +184,7 @@ export async function diagnose({
   studentText,
   photoDataUrl,
   blueprint,
+  activeConcept,
   escalationLevel,
   locale,
 }: {
@@ -191,6 +192,7 @@ export async function diagnose({
   studentText?: string;
   photoDataUrl?: string;
   blueprint: string;
+  activeConcept?: ConceptTag;
   escalationLevel: 0 | 1 | 2;
   locale: Locale;
 }): Promise<{ diagnosis: Diagnosis; usedFallback: boolean }> {
@@ -214,8 +216,8 @@ export async function diagnose({
     {
       type: "input_text",
       text: locale === "en"
-        ? `Build: ${blueprintLabel(blueprint, "en")}\nChosen symptom: ${symptomLabel}\nStudent note: ${studentText || "None"}\nCurrent help level: ${escalationLevel}`
-        : `작품: ${blueprint}\n고른 증상: ${symptomLabel}\n학생 메모: ${studentText || "없음"}\n현재 도움 단계: ${escalationLevel}`,
+        ? `Build: ${blueprintLabel(blueprint, "en")}\nChosen symptom: ${symptomLabel}\nStudent note: ${studentText || "None"}\nCurrent help level: ${escalationLevel}${activeConcept ? `\nThis group is continuing experiments on a ${activeConcept} problem.` : ""}`
+        : `작품: ${blueprint}\n고른 증상: ${symptomLabel}\n학생 메모: ${studentText || "없음"}\n현재 도움 단계: ${escalationLevel}${activeConcept ? `\n이 모둠은 현재 ${activeConcept} 문제를 이어서 실험 중입니다.` : ""}`,
     },
   ];
   if (photoDataUrl) {
@@ -239,8 +241,8 @@ export async function diagnose({
               {
                 type: "input_text",
                 text: locale === "en"
-                  ? `You are a Socratic TA for grades 3–6 building cardboard robots. Respond in short, warm, natural English without sounding childish. If there is a photo, first describe visible wiring, structure, and weight distribution; honestly use low confidence when needed. Give exactly three distinct causes in student-friendly language, with one as your best guess. Choose exactly 1–2 concept tags. ${escalationInstruction(escalationLevel, locale)}`
-                  : `당신은 초등 3–6학년이 판지 로봇을 만드는 수업의 소크라테스식 TA입니다. 한국어로 짧고 따뜻하게 쓰되 유아적으로 말하지 마세요. 사진이 있으면 실제로 보이는 배선, 구조, 무게 분포를 먼저 말하고 확신이 낮으면 솔직히 low로 표시하세요. 가설은 아이 말투의 서로 다른 원인 3개이며 하나는 가장 좋은 추측이어야 합니다. 개념 태그는 반드시 1–2개만 고르세요. ${escalationInstruction(escalationLevel, locale)}`,
+                  ? `You are a Socratic TA for grades 3–6 building cardboard robots. Respond in short, warm, natural English without sounding childish. If there is a photo, first describe visible wiring, structure, and weight distribution; honestly use low confidence when needed. Give exactly three distinct causes in student-friendly language, with one as your best guess. Choose exactly 1–2 concept tags. When an ongoing concept is provided, keep the concept tagging consistent with that problem unless the new photo or symptom clearly shows a different issue. ${escalationInstruction(escalationLevel, locale)}`
+                  : `당신은 초등 3–6학년이 판지 로봇을 만드는 수업의 소크라테스식 TA입니다. 한국어로 짧고 따뜻하게 쓰되 유아적으로 말하지 마세요. 사진이 있으면 실제로 보이는 배선, 구조, 무게 분포를 먼저 말하고 확신이 낮으면 솔직히 low로 표시하세요. 가설은 아이 말투의 서로 다른 원인 3개이며 하나는 가장 좋은 추측이어야 합니다. 개념 태그는 반드시 1–2개만 고르세요. 진행 중인 개념이 주어지면 새 사진이나 증상이 명확히 다른 문제를 보여주는 경우가 아니라면 그 문제와 태그를 일관되게 유지하세요. ${escalationInstruction(escalationLevel, locale)}`,
               },
             ],
           },

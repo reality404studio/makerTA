@@ -29,6 +29,7 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # env files (can opt-in for committing if needed)
+/.env.local
 .env*
 !.env.example
 
@@ -39,5 +40,6 @@ yarn-error.log*
 next-env.d.ts
 /dist/
 /.wrangler/
+/__MACOSX/
 /outputs/
 /work/

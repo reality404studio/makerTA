@@ -59,13 +59,14 @@ const response = (observation, hypotheses, experiment, confidence = "high") => (
 
 let serial = 0;
 const interactions = [];
-const add = (group, minutes, symptom, concepts, aiResponse, result = "worked", level = 0, selected = 0, studentText) => {
+const add = (group, minutes, symptom, concepts, aiResponse, result = "worked", level = 0, selected = 0, studentText, studentTextEn) => {
   interactions.push({
     id: `seed-${String(++serial).padStart(3, "0")}`,
     groupId: `group-${group}`,
     timestamp: ago(minutes),
     symptom,
     ...(studentText ? { studentText } : {}),
+    ...(studentTextEn ? { studentTextEn } : {}),
     aiResponse,
     selectedHypothesis: selected,
     experimentResult: result,
@@ -100,6 +101,13 @@ const cases = {
   7: ["no_return", ["pivot_support_return"], "상어 턱의 축은 돌지만 턱을 다시 닫아 주는 연결은 보이지 않아요.", "돌아오게 당기는 힘이 없는 것 같아요", "고무줄을 느슨하게 하나 걸고 손으로 턱을 열었다 놓아 보세요."],
 };
 
+const caseEvidence = {
+  2: ["턱 길이를 절반으로 줄였는데도 계속 떨려요", "We shortened the jaw by half, but it still shakes."],
+  3: ["날개 끝 장식을 떼었는데도 한쪽으로 처져요", "We removed the wing-tip decoration, but it still sags to one side."],
+  5: ["+와 - 단자를 다시 연결했는데도 움직이지 않아요", "We reconnected the + and − terminals, but it still does not move."],
+  7: ["고무줄을 걸었는데도 턱이 끝까지 돌아오지 않아요", "We added a rubber band, but the jaw still does not return all the way."],
+};
+
 for (const [groupText, data] of Object.entries(cases)) {
   const group = Number(groupText);
   const [symptom, concepts, observation, best, experiment] = data;
@@ -111,7 +119,8 @@ for (const [groupText, data] of Object.entries(cases)) {
       experiment,
       group === 5 && index >= 2 ? "low" : "medium"
     ), "failed", index >= 3 ? 2 : index >= 1 ? 1 : 0, index === 1 ? "dont_know" : 0,
-    index === 0 ? "이것저것 바꿨는데 그대로예요" : undefined);
+    index === 0 ? caseEvidence[group][0] : undefined,
+    index === 0 ? caseEvidence[group][1] : undefined);
   }
 }
 
@@ -119,31 +128,31 @@ add(4, 18, "wrong_direction", ["chip"], response(
   "고양이 꼬리는 움직이지만 기대한 방향과 반대로 돌아가요.",
   ["시작 각도와 끝 각도가 바뀐 것 같아요", "전원선이 약한 것 같아요", "꼬리가 너무 가벼운 것 같아요"],
   "30과 150을 입력한 뒤 각각 꼬리가 향한 쪽을 종이에 화살표로 그려 보세요."
-), "worked", 0, 0, "반대 움직임을 인사 동작으로 써 봤어요");
+), "worked", 0, 0, "반대 움직임을 인사 동작으로 써 봤어요", "We used the unexpected reverse motion as a greeting gesture.");
 
 add(6, 15, "not_moving", ["chip"], response(
   "같은 케이블과 코드로 정상 칩은 연결되지만 이 칩만 업로드가 시작되지 않아요.",
   ["칩 자체를 바꿔 비교해야 할 것 같아요", "부리 길이를 줄여야 할 것 같아요", "고무줄을 더 세게 걸어야 할 것 같아요"],
   "케이블과 코드는 그대로 두고 정상 칩만 바꿔 꽂아 업로드해 보세요."
-), "worked", 2, 0, "케이블을 한 시간 바꿔 보고 칩을 바꾸니 됐어요");
+), "worked", 2, 0, "케이블을 한 시간 바꿔 보고 칩을 바꾸니 됐어요", "After an hour of swapping cables, it worked when we changed the chip.");
 
 add(8, 12, "weird_noise", ["power"], response(
   "세 서보가 동시에 시작할 때 칩 불이 잠깐 어두워지고 소리가 나요.",
   ["모터가 한꺼번에 전기를 많이 쓰는 것 같아요", "팔 색이 서로 다른 것 같아요", "각도 숫자가 너무 예쁜 것 같아요"],
   "서보를 하나만 연결했을 때와 세 개 연결했을 때 칩 불을 비교해 보세요."
-), "worked", 1, 0, "모터 전원을 따로 연결하니 셋 다 움직여요");
+), "worked", 1, 0, "모터 전원을 따로 연결하니 셋 다 움직여요", "All three motors moved after we powered them separately.");
 
 add(9, 9, "not_moving", ["circuit"], response(
   "브레드보드의 한쪽 전원 레일에서만 전기가 이어지지 않아요.",
   ["보드 안쪽 길이 끊어진 것 같아요", "로켓이 너무 가벼운 것 같아요", "코드 글씨가 작은 것 같아요"],
   "같은 회로를 옆 전원 레일로 통째로 옮겨 다시 켜 보세요."
-), "worked", 1, 0, "옆 줄로 옮기니까 바로 됐어요");
+), "worked", 1, 0, "옆 줄로 옮기니까 바로 됐어요", "It worked right away when we moved the circuit to the next rail.");
 
 add(10, 8, "sagging", ["center_of_mass"], response(
   "서보를 머리 안에 붙이자 머리 전체가 앞으로 기울어요.",
   ["무거운 서보가 축에서 너무 먼 것 같아요", "숫자 90이 무거운 것 같아요", "주황 선이 짧은 것 같아요"],
   "서보를 몸통에 임시로 붙이고 가벼운 막대만 목까지 이어 보세요."
-), "worked", 1, 0, "뼈대부터 만들고 겉모습은 나중에 붙였어요");
+), "worked", 1, 0, "뼈대부터 만들고 겉모습은 나중에 붙였어요", "We built the frame first and added the outer skin later.");
 
 add(11, 6, "sagging", ["center_of_mass"], response(
   "나비 날개 끝 장식 때문에 몸통의 균형점이 한쪽으로 움직였어요.",

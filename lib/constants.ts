@@ -50,3 +50,24 @@ export const INTERVENTIONS: Record<ConceptTag, string> = {
   torque: "서보혼에 짧은 막대와 긴 막대를 번갈아 끼우고 끝을 손가락으로 가볍게 눌러 보게 하세요. 팔 길이에 따라 버티는 힘이 어떻게 달라지는지 몸으로 느끼게 해 주세요.",
   pivot_support_return: "축, 축을 잡는 지지대, 다시 돌아오게 하는 고무줄을 서로 다른 색 스티커로 표시하세요. 세 요소를 하나씩 빼고 움직임이 어떻게 달라지는지 비교하게 해 주세요.",
 };
+
+export const BADGE_ARCHETYPES = [
+  "첫 질문 설계자",
+  "뜻밖의 발견자",
+  "대담한 재설계자",
+  "끈질긴 검증가",
+  "연결의 탐험가",
+  "관찰의 달인",
+] as const;
+
+export const BADGE_ARCHETYPES_EN = [
+  "First-question designer",
+  "Unexpected discoverer",
+  "Bold redesigner",
+  "Persistent tester",
+  "Connection explorer",
+  "Master observer",
+] as const;
+
+export const LESSON_NUMBER = 3;
+export const SESSION_DURATION_MINUTES = 90;

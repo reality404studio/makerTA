@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- live camera previews use bounded in-memory data URLs */
 
 import { useRef, useState } from "react";
 import Link from "next/link";
@@ -45,7 +46,31 @@ const COPY = {
 
 function groupNumber(groupId: string) { return Number(groupId.split("-")[1]); }
 function fileToDataUrl(file: File) {
-  return new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = reject; reader.readAsDataURL(file); });
+  return new Promise<string>((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      const scale = Math.min(1, 800 / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error("Could not prepare the photo."));
+        return;
+      }
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
+      URL.revokeObjectURL(objectUrl);
+      resolve(dataUrl);
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Could not read the photo."));
+    };
+    image.src = objectUrl;
+  });
 }
 
 export function StudentWorkspace({ group, initialLogs, locale }: { group: GroupState; initialLogs: Interaction[]; locale: Locale }) {

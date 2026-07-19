@@ -133,12 +133,10 @@ export function addInteraction(interaction: Interaction) {
   const current = state();
   current.interactions.push(interaction);
   const group = current.groups.find((item) => item.groupId === interaction.groupId);
-  if (group) {
+  if (group && !group.activeConcept && !group.stuckSince) {
     const primary = interaction.conceptTags[0];
-    if (group.activeConcept !== primary) {
-      group.activeConcept = primary;
-      group.stuckSince = interaction.timestamp;
-    }
+    group.activeConcept = primary;
+    group.stuckSince = interaction.timestamp;
   }
   return interaction;
 }
@@ -219,6 +217,23 @@ export function generateBadges() {
   for (const group of current.groups) {
     group.currentStage = "present";
     group.badge = badgeFromLog(group, getGroupInteractions(group.groupId));
+  }
+  return current.groups.map((group) => ({ groupId: group.groupId, badge: group.badge }));
+}
+
+export function applyGeneratedBadges(
+  generated: Array<{ groupId: string; archetype: string; evidence: string; nextChallenge: string }>,
+) {
+  const current = state();
+  for (const item of generated) {
+    const group = current.groups.find((candidate) => candidate.groupId === item.groupId);
+    if (!group) continue;
+    group.currentStage = "present";
+    group.badge = {
+      archetype: item.archetype,
+      evidence: item.evidence,
+      nextChallenge: item.nextChallenge,
+    };
   }
   return current.groups.map((group) => ({ groupId: group.groupId, badge: group.badge }));
 }

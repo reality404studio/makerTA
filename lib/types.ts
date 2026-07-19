@@ -28,6 +28,7 @@ export type Interaction = {
   timestamp: string;
   symptom: Symptom;
   studentText?: string;
+  studentTextEn?: string;
   photoUrl?: string;
   aiResponse: SocraticResponse;
   selectedHypothesis?: number | "dont_know";

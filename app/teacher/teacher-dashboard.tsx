@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- live student photos are bounded in-memory data URLs */
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -14,6 +15,7 @@ import {
   withLocale,
   type Locale,
 } from "@/lib/i18n";
+import { BADGE_ARCHETYPES_EN, LESSON_NUMBER, SESSION_DURATION_MINUTES } from "@/lib/constants";
 import type { AppState, GroupState, Interaction, TeacherAlert } from "@/lib/types";
 
 const COPY = {
@@ -24,9 +26,9 @@ const COPY = {
     solved: "✓ 해결", testing: "× 계속 실험", inProgress: "실험 중", helpLevel: "도움", level: "단계",
     emptyLog: "아직 도움 요청이 없어요.", demoReady: "이 모둠은 바로 시연에 사용할 수 있어요.",
     classTypes: "우리 반의 오늘의 유형", badgeIntro: "성격표가 아니에요. 오늘 실제로 한 행동에서 발견한 메이커의 모습이에요.",
-    discovering: "발견 중", nextChallenge: "다음 도전", assistant: "열린 메이킹 수업 조교", live: "수업 진행 중", lesson: "3차시",
+    discovering: "발견 중", nextChallenge: "다음 도전", assistant: "열린 메이킹 수업 조교", live: "수업 진행 중",
     finding: "유형 찾는 중…", prepare: "발표 준비", overview: "지금, 우리 반은", total: "전체 모둠",
-    classFlow: "수업 흐름", iterate: "고쳐 만들기", remaining: "47분 남음", needsHelp: "도움이 필요한 곳",
+    classFlow: "수업 흐름", iterate: "고쳐 만들기", needsHelp: "도움이 필요한 곳",
     railCopy: "아이들이 같은 개념에서 막힌 흐름을 모았어요.", tip: "오늘의 관찰 팁",
     tipBody: "정답을 말하기 전, “무엇을 바꿔 봤어?”라고 물으면 아이의 실험이 보여요.",
   },
@@ -37,9 +39,9 @@ const COPY = {
     solved: "✓ Solved", testing: "× Testing again", inProgress: "Experimenting", helpLevel: "Help level", level: "",
     emptyLog: "No help requests yet.", demoReady: "This group is ready for a live demo.",
     classTypes: "Today’s maker types", badgeIntro: "These are not personality labels. Each one comes from something the group actually did today.",
-    discovering: "Still discovering", nextChallenge: "Next challenge", assistant: "Teaching assistant for open making", live: "Class in progress", lesson: "Lesson 3",
+    discovering: "Still discovering", nextChallenge: "Next challenge", assistant: "Teaching assistant for open making", live: "Class in progress",
     finding: "Finding types…", prepare: "Prepare to present", overview: "What’s happening now", total: "All groups",
-    classFlow: "Class flow", iterate: "Test & improve", remaining: "47 min left", needsHelp: "Where help is needed",
+    classFlow: "Class flow", iterate: "Test & improve", needsHelp: "Where help is needed",
     railCopy: "Signals from groups getting stuck on the same idea.", tip: "Observation tip",
     tipBody: "Before giving an answer, ask “What did you change?” The experiment will become visible.",
   },
@@ -103,13 +105,25 @@ function AlertItem({ alert, group, locale }: { alert: TeacherAlert; group?: Grou
 
 function englishBadgeEvidence(group: GroupState, logs: Interaction[]) {
   if (!logs.length) return "This group is ready to turn its first question into an experiment.";
+  if (group.badge && BADGE_ARCHETYPES_EN.includes(group.badge.archetype as (typeof BADGE_ARCHETYPES_EN)[number])) return group.badge.evidence;
+  const evidenceLog = logs.find((log) => log.studentTextEn || log.studentText);
+  const action = evidenceLog?.studentTextEn ?? evidenceLog?.studentText;
+  const failed = logs.filter((log) => log.experimentResult === "failed").length;
   const concepts = [...new Set(logs.flatMap((log) => log.conceptTags))].map((tag) => CONCEPT_LABELS_I18N.en[tag]);
-  return `The group recorded ${logs.length} experiments and connected ideas about ${concepts.slice(0, 3).join(", ")}.`;
+  const archetype = group.badge?.archetype;
+  if (action && archetype === "뜻밖의 발견자") return `“${action}” — They deliberately tested the unexpected motion again and turned it into a new gesture.`;
+  if (action && archetype === "대담한 재설계자") return `“${action}” — They changed the build order itself to solve the problem.`;
+  if (action) return `“${action}” — This specific test changed what the group tried next.`;
+  if (archetype === "끈질긴 검증가") return `They recorded ${failed} failed ${concepts[0]} experiments—and still carried out the next test.`;
+  if (archetype === "연결의 탐험가") return `They tested ${concepts.slice(0, 3).join(", ")} in the same build and compared how each one changed the motion.`;
+  const observation = observationLabel(logs[0].aiResponse.observation, "en");
+  return `They recorded the concrete change “${observation}” and used it to choose the next experiment.`;
 }
 
 function LogDrawer({ group, logs, onClose, locale }: { group: GroupState; logs: Interaction[]; onClose: () => void; locale: Locale }) {
   const c = COPY[locale];
   const conceptLabels = CONCEPT_LABELS_I18N[locale];
+  const [expandedPhoto, setExpandedPhoto] = useState<string | null>(null);
   return (
     <div className="drawer-backdrop" onMouseDown={onClose}>
       <aside className="log-drawer" onMouseDown={(event) => event.stopPropagation()} aria-label={`${groupTitle(group, locale)} log`}>
@@ -124,6 +138,7 @@ function LogDrawer({ group, logs, onClose, locale }: { group: GroupState; logs: 
               <div className={`timeline-dot level-${log.escalationLevel}`} />
               <div className="timeline-content">
                 <div className="timeline-meta"><span>{SYMPTOM_LABELS_I18N[locale][log.symptom]}</span><time>{new Date(log.timestamp).toLocaleTimeString(locale === "en" ? "en-US" : "ko-KR", { hour: "2-digit", minute: "2-digit" })}</time></div>
+                {log.photoUrl && <button className="timeline-photo-button" onClick={() => setExpandedPhoto(log.photoUrl ?? null)} aria-label={locale === "en" ? "Enlarge the student photo" : "학생 사진 크게 보기"}><img src={log.photoUrl} alt={locale === "en" ? "Student robot at this help request" : "도움 요청 당시 학생 로봇"} /></button>}
                 <p>{observationLabel(log.aiResponse.observation, locale)}</p>
                 <div className="timeline-tags">
                   {log.conceptTags.map((tag) => <span className={`concept-chip concept-tag-${tag}`} key={tag}>{conceptLabels[tag]}</span>)}
@@ -134,6 +149,7 @@ function LogDrawer({ group, logs, onClose, locale }: { group: GroupState; logs: 
             </article>
           )) : <div className="empty-log"><span>○</span><p>{c.emptyLog}<br />{c.demoReady}</p></div>}
         </div>
+        {expandedPhoto && <div className="photo-lightbox" onMouseDown={() => setExpandedPhoto(null)}><button onClick={() => setExpandedPhoto(null)} aria-label={c.close}>×</button><img src={expandedPhoto} alt={locale === "en" ? "Enlarged student robot" : "학생 로봇 크게 보기"} onMouseDown={(event) => event.stopPropagation()} /></div>}
       </aside>
     </div>
   );
@@ -163,9 +179,10 @@ export function TeacherDashboard({ initialState, locale }: { initialState: AppSt
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [showBadges, setShowBadges] = useState(false);
   const [badgeLoading, setBadgeLoading] = useState(false);
+  const [currentTime, setCurrentTime] = useState(new Date(initialState.generatedAt).getTime());
   useEffect(() => {
     const poll = window.setInterval(async () => {
-      try { const response = await fetch("/api/state", { cache: "no-store" }); if (response.ok) setState(await response.json()); } catch { /* keep the last good snapshot */ }
+      try { const response = await fetch("/api/state", { cache: "no-store" }); if (response.ok) setState(await response.json()); setCurrentTime(Date.now()); } catch { /* keep the last good snapshot */ }
     }, 5_000);
     return () => window.clearInterval(poll);
   }, []);
@@ -173,10 +190,12 @@ export function TeacherDashboard({ initialState, locale }: { initialState: AppSt
   const interventionCount = state.alerts.filter((alert) => alert.severity === "intervene").length;
   const watchCount = state.alerts.filter((alert) => alert.severity === "watch").length;
   const selected = state.groups.find((group) => group.groupId === selectedGroup);
+  const elapsedMinutes = Math.max(0, Math.floor((currentTime - new Date(state.generatedAt).getTime()) / 60_000));
+  const remainingMinutes = Math.max(0, SESSION_DURATION_MINUTES - elapsedMinutes);
 
   async function prepareBadges() {
     setBadgeLoading(true);
-    try { await fetch("/api/badges", { method: "POST" }); const fresh = await fetch("/api/state", { cache: "no-store" }); if (fresh.ok) setState(await fresh.json()); setShowBadges(true); }
+    try { await fetch("/api/badges", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ locale }) }); const fresh = await fetch("/api/state", { cache: "no-store" }); if (fresh.ok) setState(await fresh.json()); setShowBadges(true); }
     finally { setBadgeLoading(false); }
   }
 
@@ -184,13 +203,13 @@ export function TeacherDashboard({ initialState, locale }: { initialState: AppSt
     <main className="teacher-page">
       <header className="teacher-header">
         <Link className="teacher-brand" href={withLocale("/", locale)}><span className="brand-mini">✦</span><span>Maker TA<small>{c.assistant}</small></span></Link>
-        <div className="class-live"><i />{c.live} <span>·</span> {c.lesson}</div>
+        <div className="class-live"><i />{c.live} <span>·</span> {locale === "en" ? `Lesson ${LESSON_NUMBER}` : `${LESSON_NUMBER}차시`}</div>
         <button className="button button-dark" onClick={prepareBadges} disabled={badgeLoading}><span aria-hidden="true">✦</span>{badgeLoading ? c.finding : c.prepare}</button>
       </header>
       <div className="teacher-shell">
         <section className="dashboard-main">
           <div className="dashboard-title-row"><div><p className="eyebrow">CLASSROOM OVERVIEW</p><h1>{c.overview}</h1></div><div className="summary-stats"><div><strong>{state.groups.length}</strong><span>{c.total}</span></div><div className="stat-amber"><strong>{watchCount}</strong><span>{c.watch}</span></div><div className="stat-red"><strong>{interventionCount}</strong><span>{c.intervene}</span></div></div></div>
-          <div className="stage-strip"><span>{c.classFlow}</span><div className="stage-track"><i className="done" /><i className="done" /><i className="active" /><i /><i /></div><b>{c.iterate}</b><small>{c.remaining}</small></div>
+          <div className="stage-strip"><span>{c.classFlow}</span><div className="stage-track"><i className="done" /><i className="done" /><i className="active" /><i /><i /></div><b>{c.iterate}</b><small>{locale === "en" ? `${remainingMinutes} min left` : `${remainingMinutes}분 남음`}</small></div>
           <div className="group-grid">{state.groups.map((group) => <GroupCard key={group.groupId} group={group} logs={logsByGroup[group.groupId]} severity={severityFor(group.groupId, state.alerts)} onClick={() => setSelectedGroup(group.groupId)} locale={locale} />)}</div>
         </section>
         <aside className="alert-rail">

@@ -54,8 +54,46 @@ test("seeded classroom state has the promised demo distribution", async () => {
   assert.equal(state.interactions.length, 52);
   assert.equal(state.buildFormats.length, 8);
   assert.equal(state.interactions.filter((item) => item.groupId === "group-1").length, 0);
+  assert.ok(state.interactions.filter((item) => item.studentText).every((item) => item.studentTextEn));
   assert.equal(state.alerts.filter((item) => item.severity === "intervene").length, 2);
   assert.equal(state.alerts.filter((item) => item.severity === "watch").length, 2);
+  const alertsByGroup = Object.fromEntries(state.alerts.map((alert) => [alert.groupId, alert.severity]));
+  assert.deepEqual(alertsByGroup, {
+    "group-2": "intervene",
+    "group-3": "watch",
+    "group-5": "intervene",
+    "group-7": "watch",
+  });
+  assert.equal(state.groups.find((group) => group.groupId === "group-2")?.activeConcept, "torque");
+  assert.equal(state.groups.find((group) => group.groupId === "group-5")?.activeConcept, "circuit");
+});
+
+test("an off-concept follow-up preserves the original stuck clock and red alert", async () => {
+  const beforeResponse = await worker.fetch(new Request("http://localhost/api/state"), env, ctx);
+  const before = await beforeResponse.json();
+  const beforeGroup = before.groups.find((group) => group.groupId === "group-2");
+  assert.equal(beforeGroup.activeConcept, "torque");
+  assert.equal(before.alerts.find((alert) => alert.groupId === "group-2")?.severity, "intervene");
+
+  const helpResponse = await worker.fetch(
+    new Request("http://localhost/api/help", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ groupId: "group-2", symptom: "sagging" }),
+    }),
+    env,
+    ctx,
+  );
+  assert.equal(helpResponse.status, 200);
+  const help = await helpResponse.json();
+  assert.equal(help.interaction.conceptTags[0], "center_of_mass");
+
+  const afterResponse = await worker.fetch(new Request("http://localhost/api/state"), env, ctx);
+  const after = await afterResponse.json();
+  const afterGroup = after.groups.find((group) => group.groupId === "group-2");
+  assert.equal(afterGroup.activeConcept, "torque");
+  assert.equal(afterGroup.stuckSince, beforeGroup.stuckSince);
+  assert.equal(after.alerts.find((alert) => alert.groupId === "group-2")?.severity, "intervene");
 });
 
 test("student help works without an API key and keeps three hypotheses", async () => {
@@ -96,4 +134,39 @@ test("English student help returns an English Socratic fallback", async () => {
   assert.match(payload.interaction.aiResponse.observation, /force|return|start/i);
   assert.equal(payload.interaction.aiResponse.hypothesisChoices.length, 3);
   assert.match(payload.interaction.aiResponse.nextExperiment, /power|part|hand|return/i);
+});
+
+test("live help keeps the bounded photo data URL on the interaction", async () => {
+  const photoDataUrl = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
+  const response = await worker.fetch(
+    new Request("http://localhost/api/help", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ groupId: "group-1", symptom: "wrong_direction", photoDataUrl }),
+    }),
+    env,
+    ctx,
+  );
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  assert.equal(payload.interaction.photoUrl, photoDataUrl);
+});
+
+test("badge generation falls back to all 12 rule-based badges without a key", async () => {
+  const response = await worker.fetch(
+    new Request("http://localhost/api/badges", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ locale: "en" }),
+    }),
+    env,
+    ctx,
+  );
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  assert.equal(payload.usedFallback, true);
+  assert.equal(payload.badges.length, 12);
+  const groupFour = payload.badges.find((item) => item.groupId === "group-4");
+  assert.equal(groupFour.badge.archetype, "뜻밖의 발견자");
+  assert.match(groupFour.badge.evidence, /반대 움직임/);
 });
