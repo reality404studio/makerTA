@@ -21,9 +21,25 @@ test("server-renders the Maker TA launcher", async () => {
   const html = await response.text();
   assert.match(html, /Maker TA/);
   assert.match(html, /답 대신 다음 한 걸음/);
-  assert.match(html, /href="\/teacher"/);
-  assert.match(html, /href="\/student\/group-1"/);
+  assert.match(html, /href="\/teacher\?lang=ko"/);
+  assert.match(html, /href="\/student\/group-1\?lang=ko"/);
+  assert.match(html, /href="\/\?lang=en"/);
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton/);
+});
+
+test("English mode carries from the launcher into both app surfaces", async () => {
+  const [homeResponse, teacherResponse, studentResponse] = await Promise.all([
+    worker.fetch(new Request("http://localhost/?lang=en", { headers: { accept: "text/html" } }), env, ctx),
+    worker.fetch(new Request("http://localhost/teacher?lang=en", { headers: { accept: "text/html" } }), env, ctx),
+    worker.fetch(new Request("http://localhost/student/group-1?lang=en", { headers: { accept: "text/html" } }), env, ctx),
+  ]);
+  const [home, teacher, student] = await Promise.all([homeResponse.text(), teacherResponse.text(), studentResponse.text()]);
+  assert.match(home, /take the next step—not the answer/);
+  assert.match(home, /href="\/teacher\?lang=en"/);
+  assert.match(teacher, /What’s happening now/);
+  assert.match(teacher, /Where help is needed/);
+  assert.match(student, /Getting stuck is not failure/);
+  assert.match(student, /Take a photo of your robot/);
 });
 
 test("seeded classroom state has the promised demo distribution", async () => {
@@ -62,4 +78,22 @@ test("student help works without an API key and keeps three hypotheses", async (
   assert.equal(payload.interaction.aiResponse.hypothesisChoices.length, 3);
   assert.ok(payload.interaction.conceptTags.length >= 1);
   assert.ok(payload.interaction.conceptTags.length <= 2);
+});
+
+test("English student help returns an English Socratic fallback", async () => {
+  const response = await worker.fetch(
+    new Request("http://localhost/api/help", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ groupId: "group-1", symptom: "no_return", locale: "en" }),
+    }),
+    env,
+    ctx,
+  );
+  assert.equal(response.status, 200);
+  const payload = await response.json();
+  assert.equal(payload.usedFallback, true);
+  assert.match(payload.interaction.aiResponse.observation, /force|return|start/i);
+  assert.equal(payload.interaction.aiResponse.hypothesisChoices.length, 3);
+  assert.match(payload.interaction.aiResponse.nextExperiment, /power|part|hand|return/i);
 });

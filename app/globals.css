@@ -86,6 +86,31 @@ em { color: var(--green); font-style: normal; }
 .launch-orb { position: absolute; width: 420px; height: 420px; border-radius: 50%; filter: blur(1px); opacity: .7; }
 .launch-orb-one { top: -220px; right: -110px; background: radial-gradient(circle, #d7ed8e, transparent 67%); }
 .launch-orb-two { bottom: -230px; left: -120px; background: radial-gradient(circle, #acd8c8, transparent 68%); }
+.language-toggle {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  z-index: 5;
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid rgb(200 208 199 / .9);
+  border-radius: 999px;
+  background: rgb(255 255 252 / .82);
+  box-shadow: 0 8px 22px rgb(37 61 50 / .08);
+  backdrop-filter: blur(12px);
+}
+.language-toggle a {
+  min-width: 52px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: #737c76;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+}
+.language-toggle a.active { background: var(--green); color: white; box-shadow: 0 5px 12px rgb(31 107 79 / .2); }
 .launch-card { position: relative; width: min(760px, 100%); padding: clamp(36px, 7vw, 76px); border: 1px solid rgb(205 213 203 / .95); border-radius: 32px; background: rgb(255 255 252 / .92); box-shadow: 0 28px 80px rgb(39 63 52 / .12); text-align: center; backdrop-filter: blur(12px); }
 .launch-card h1 { margin: 0; font-size: clamp(42px, 7vw, 70px); letter-spacing: -.055em; line-height: 1.06; }
 .launch-copy { margin: 28px auto 34px; color: var(--muted); font-size: 17px; line-height: 1.75; }
@@ -384,6 +409,7 @@ em { color: var(--green); font-style: normal; }
 }
 
 @media (max-width: 620px) {
+  .language-toggle { top: 14px; right: 14px; }
   .launch-card { padding: 38px 22px; border-radius: 24px; }
   .launch-actions { flex-direction: column; }
   .launch-actions .button { width: 100%; }

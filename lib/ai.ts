@@ -1,4 +1,5 @@
 import { SYMPTOMS } from "@/lib/constants";
+import { blueprintLabel, SYMPTOM_LABELS_I18N, type Locale } from "@/lib/i18n";
 import type { ConceptTag, SocraticResponse, Symptom } from "@/lib/types";
 
 type Diagnosis = SocraticResponse & { conceptTags: ConceptTag[] };
@@ -83,6 +84,51 @@ const symptomFallbacks: Record<Symptom, Diagnosis> = {
   },
 };
 
+const symptomFallbacksEn: Record<Symptom, Diagnosis> = {
+  not_moving: {
+    observation: "There is no movement, so let’s inspect the power path and the command path separately.",
+    hypothesisChoices: ["The power path may be broken", "The command may not reach the orange wire", "The chip may not be starting the command"],
+    nextExperiment: "Check whether the chip light is on, then trace the red and orange wires separately with your finger.",
+    confidence: "medium", conceptTags: ["power", "circuit"],
+  },
+  twitch_only: {
+    observation: "The servo tries to move, but it may not have enough force to push the part all the way.",
+    hypothesisChoices: ["The part may be too heavy for the motor", "The long arm may weaken the force at the end", "There may not be enough power for a moment"],
+    nextExperiment: "Temporarily remove the decoration at the end and send the same angle again.",
+    confidence: "medium", conceptTags: ["torque", "center_of_mass"],
+  },
+  wrong_direction: {
+    observation: "The mechanism moves, but it turns the opposite way from what you expected.",
+    hypothesisChoices: ["The start and end angles may be swapped", "The servo horn may face the opposite way", "The linkage may pull from the other side of the pivot"],
+    nextExperiment: "Send 30 and then 150, and draw an arrow for the direction the part moves each time.",
+    confidence: "medium", conceptTags: ["chip", "pivot_support_return"],
+  },
+  too_small: {
+    observation: "The servo turns, but the movement you can see in the build is very small.",
+    hypothesisChoices: ["The connection point may be too close to the pivot", "The part may be catching on something", "The weight may stop it before the end angle"],
+    nextExperiment: "Turn the power off and move the part slowly by hand to find where it catches.",
+    confidence: "medium", conceptTags: ["torque", "pivot_support_return"],
+  },
+  no_return: {
+    observation: "There is force moving it one way, but no visible force bringing it back to the start.",
+    hypothesisChoices: ["It may need a rubber band to pull it back", "The pivot may be too tight", "The support may move and let the force escape"],
+    nextExperiment: "Turn the power off, move the part by hand, and let go to see whether it returns by itself.",
+    confidence: "medium", conceptTags: ["pivot_support_return"],
+  },
+  sagging: {
+    observation: "A heavy part is far from the pivot, so the mechanism appears to sag downward.",
+    hypothesisChoices: ["Too much weight may be gathered at the end", "The support holding the pivot may be weak", "The motor arm may be too long to stay strong"],
+    nextExperiment: "Balance the build on one finger, then move the heaviest decoration closer to the pivot.",
+    confidence: "medium", conceptTags: ["center_of_mass", "torque"],
+  },
+  weird_noise: {
+    observation: "That sound can happen when the servo works too hard or when the mechanism is blocked.",
+    hypothesisChoices: ["A part may be stuck while the motor keeps pushing", "Several motors may be using too much power together", "A crooked pivot may create friction"],
+    nextExperiment: "Turn the power off, disconnect the linkage, and move only the servo once to compare the sound.",
+    confidence: "medium", conceptTags: ["power", "torque"],
+  },
+};
+
 const schema = {
   type: "object",
   additionalProperties: false,
@@ -109,14 +155,14 @@ const schema = {
   },
 };
 
-function escalationInstruction(level: 0 | 1 | 2) {
+function escalationInstruction(level: 0 | 1 | 2, locale: Locale) {
   if (level === 1) {
-    return "방향 힌트를 실험 문장 앞부분에 넣되 정답이나 완성된 고치는 법은 말하지 마세요.";
+    return locale === "en" ? "Begin the experiment with a directional hint, but do not give the answer or a complete fix." : "방향 힌트를 실험 문장 앞부분에 넣되 정답이나 완성된 고치는 법은 말하지 마세요.";
   }
   if (level === 2) {
-    return "관찰에서 실제 원리를 짧고 구체적으로 설명하고, 그 원리를 확인할 한 가지 실험을 제시하세요.";
+    return locale === "en" ? "Briefly explain the actual principle in the observation, then give one experiment that verifies it." : "관찰에서 실제 원리를 짧고 구체적으로 설명하고, 그 원리를 확인할 한 가지 실험을 제시하세요.";
   }
-  return "직접 답이나 고치는 법을 주지 말고, 아이가 원인을 고르고 실험하게 하세요.";
+  return locale === "en" ? "Do not give the answer or fix. Let the student choose a cause and run the experiment." : "직접 답이나 고치는 법을 주지 말고, 아이가 원인을 고르고 실험하게 하세요.";
 }
 
 function extractOutputText(payload: unknown) {
@@ -139,33 +185,37 @@ export async function diagnose({
   photoDataUrl,
   blueprint,
   escalationLevel,
+  locale,
 }: {
   symptom: Symptom;
   studentText?: string;
   photoDataUrl?: string;
   blueprint: string;
   escalationLevel: 0 | 1 | 2;
+  locale: Locale;
 }): Promise<{ diagnosis: Diagnosis; usedFallback: boolean }> {
-  const fallback = structuredClone(symptomFallbacks[symptom]);
+  const fallback = structuredClone((locale === "en" ? symptomFallbacksEn : symptomFallbacks)[symptom]);
   if (photoDataUrl && !process.env.OPENAI_API_KEY) {
-    fallback.observation = "사진은 받았지만 연결 위치와 무게가 몰린 곳을 화면만으로 확실히 구분하기 어려워요.";
+    fallback.observation = locale === "en" ? "I received the photo, but the connection points and weight distribution are not clear enough to diagnose confidently on screen." : "사진은 받았지만 연결 위치와 무게가 몰린 곳을 화면만으로 확실히 구분하기 어려워요.";
     fallback.confidence = "low";
   }
   if (escalationLevel === 1) {
-    fallback.nextExperiment = `힌트: 한 번에 한 가지만 바꿔 볼까요? ${fallback.nextExperiment}`;
+    fallback.nextExperiment = locale === "en" ? `Hint: let’s change only one thing at a time. ${fallback.nextExperiment}` : `힌트: 한 번에 한 가지만 바꿔 볼까요? ${fallback.nextExperiment}`;
   }
   if (escalationLevel === 2) {
-    fallback.observation = `${fallback.observation} 힘은 축에서 멀어질수록 같은 모터가 버티기 더 어려워지고, 전기와 신호는 서로 다른 길로 움직여요.`;
+    fallback.observation = locale === "en" ? `${fallback.observation} The farther a load is from the pivot, the harder it is for the same motor to hold; power and signal also travel along different paths.` : `${fallback.observation} 힘은 축에서 멀어질수록 같은 모터가 버티기 더 어려워지고, 전기와 신호는 서로 다른 길로 움직여요.`;
   }
 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return { diagnosis: fallback, usedFallback: true };
 
-  const symptomLabel = SYMPTOMS.find((item) => item.id === symptom)?.label ?? symptom;
+  const symptomLabel = locale === "en" ? SYMPTOM_LABELS_I18N.en[symptom] : SYMPTOMS.find((item) => item.id === symptom)?.label ?? symptom;
   const userContent: Array<Record<string, string>> = [
     {
       type: "input_text",
-      text: `작품: ${blueprint}\n고른 증상: ${symptomLabel}\n학생 메모: ${studentText || "없음"}\n현재 도움 단계: ${escalationLevel}`,
+      text: locale === "en"
+        ? `Build: ${blueprintLabel(blueprint, "en")}\nChosen symptom: ${symptomLabel}\nStudent note: ${studentText || "None"}\nCurrent help level: ${escalationLevel}`
+        : `작품: ${blueprint}\n고른 증상: ${symptomLabel}\n학생 메모: ${studentText || "없음"}\n현재 도움 단계: ${escalationLevel}`,
     },
   ];
   if (photoDataUrl) {
@@ -188,7 +238,9 @@ export async function diagnose({
             content: [
               {
                 type: "input_text",
-                text: `당신은 초등 3–6학년이 판지 로봇을 만드는 수업의 소크라테스식 TA입니다. 한국어로 짧고 따뜻하게 쓰되 유아적으로 말하지 마세요. 사진이 있으면 실제로 보이는 배선, 구조, 무게 분포를 먼저 말하고 확신이 낮으면 솔직히 low로 표시하세요. 가설은 아이 말투의 서로 다른 원인 3개이며 하나는 가장 좋은 추측이어야 합니다. 개념 태그는 반드시 1–2개만 고르세요. ${escalationInstruction(escalationLevel)}`,
+                text: locale === "en"
+                  ? `You are a Socratic TA for grades 3–6 building cardboard robots. Respond in short, warm, natural English without sounding childish. If there is a photo, first describe visible wiring, structure, and weight distribution; honestly use low confidence when needed. Give exactly three distinct causes in student-friendly language, with one as your best guess. Choose exactly 1–2 concept tags. ${escalationInstruction(escalationLevel, locale)}`
+                  : `당신은 초등 3–6학년이 판지 로봇을 만드는 수업의 소크라테스식 TA입니다. 한국어로 짧고 따뜻하게 쓰되 유아적으로 말하지 마세요. 사진이 있으면 실제로 보이는 배선, 구조, 무게 분포를 먼저 말하고 확신이 낮으면 솔직히 low로 표시하세요. 가설은 아이 말투의 서로 다른 원인 3개이며 하나는 가장 좋은 추측이어야 합니다. 개념 태그는 반드시 1–2개만 고르세요. ${escalationInstruction(escalationLevel, locale)}`,
               },
             ],
           },

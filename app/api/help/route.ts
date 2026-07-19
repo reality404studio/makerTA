@@ -1,6 +1,7 @@
 import { diagnose } from "@/lib/ai";
 import { addInteraction, escalationFor, getGroup } from "@/lib/store";
 import type { ConceptTag, Interaction, Symptom } from "@/lib/types";
+import type { Locale } from "@/lib/i18n";
 
 const validSymptoms = new Set<Symptom>([
   "not_moving",
@@ -28,12 +29,14 @@ export async function POST(request: Request) {
     symptom?: Symptom;
     studentText?: string;
     photoDataUrl?: string;
+    locale?: Locale;
   };
+  const locale: Locale = body.locale === "en" ? "en" : "ko";
   if (!body.groupId || !body.symptom || !validSymptoms.has(body.symptom)) {
-    return Response.json({ error: "도움 요청 내용을 확인해 주세요." }, { status: 400 });
+    return Response.json({ error: locale === "en" ? "Please check the help request." : "도움 요청 내용을 확인해 주세요." }, { status: 400 });
   }
   const group = getGroup(body.groupId);
-  if (!group) return Response.json({ error: "모둠을 찾을 수 없어요." }, { status: 404 });
+  if (!group) return Response.json({ error: locale === "en" ? "We could not find that group." : "모둠을 찾을 수 없어요." }, { status: 404 });
 
   const likelyConcept = group.activeConcept ?? conceptForSymptom[body.symptom];
   const escalationLevel = escalationFor(body.groupId, likelyConcept);
@@ -43,6 +46,7 @@ export async function POST(request: Request) {
     photoDataUrl: body.photoDataUrl,
     blueprint: group.blueprint,
     escalationLevel,
+    locale,
   });
   const interaction: Interaction = {
     id: crypto.randomUUID(),

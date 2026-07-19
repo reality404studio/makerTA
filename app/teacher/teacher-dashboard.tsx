@@ -2,238 +2,205 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CONCEPT_LABELS, STAGE_LABELS, SYMPTOMS } from "@/lib/constants";
+import {
+  ARCHETYPE_EN,
+  blueprintLabel,
+  CONCEPT_LABELS_I18N,
+  INTERVENTIONS_EN,
+  NEXT_CHALLENGE_EN,
+  observationLabel,
+  STAGE_LABELS_I18N,
+  SYMPTOM_LABELS_I18N,
+  withLocale,
+  type Locale,
+} from "@/lib/i18n";
 import type { AppState, GroupState, Interaction, TeacherAlert } from "@/lib/types";
 
-function groupNumber(groupId: string) {
-  return Number(groupId.split("-")[1]);
-}
+const COPY = {
+  ko: {
+    group: "모둠", intervene: "개입 필요", watch: "지켜보기", progressing: "진행 중",
+    noHelp: "아직 오늘의 도움 요청이 없어요.", justNow: "방금 전", ago: "전 기록", stuck: "째 막힘", ready: "준비됨",
+    updated: "전 업데이트", tryNow: "지금 이렇게 해보세요", close: "닫기", todayType: "오늘의 유형",
+    solved: "✓ 해결", testing: "× 계속 실험", inProgress: "실험 중", helpLevel: "도움", level: "단계",
+    emptyLog: "아직 도움 요청이 없어요.", demoReady: "이 모둠은 바로 시연에 사용할 수 있어요.",
+    classTypes: "우리 반의 오늘의 유형", badgeIntro: "성격표가 아니에요. 오늘 실제로 한 행동에서 발견한 메이커의 모습이에요.",
+    discovering: "발견 중", nextChallenge: "다음 도전", assistant: "열린 메이킹 수업 조교", live: "수업 진행 중", lesson: "3차시",
+    finding: "유형 찾는 중…", prepare: "발표 준비", overview: "지금, 우리 반은", total: "전체 모둠",
+    classFlow: "수업 흐름", iterate: "고쳐 만들기", remaining: "47분 남음", needsHelp: "도움이 필요한 곳",
+    railCopy: "아이들이 같은 개념에서 막힌 흐름을 모았어요.", tip: "오늘의 관찰 팁",
+    tipBody: "정답을 말하기 전, “무엇을 바꿔 봤어?”라고 물으면 아이의 실험이 보여요.",
+  },
+  en: {
+    group: "Group", intervene: "Step in", watch: "Watch", progressing: "On track",
+    noHelp: "No help requests yet today.", justNow: "just now", ago: "ago", stuck: "stuck", ready: "Ready",
+    updated: "ago", tryNow: "Try this now", close: "Close", todayType: "Today’s maker type",
+    solved: "✓ Solved", testing: "× Testing again", inProgress: "Experimenting", helpLevel: "Help level", level: "",
+    emptyLog: "No help requests yet.", demoReady: "This group is ready for a live demo.",
+    classTypes: "Today’s maker types", badgeIntro: "These are not personality labels. Each one comes from something the group actually did today.",
+    discovering: "Still discovering", nextChallenge: "Next challenge", assistant: "Teaching assistant for open making", live: "Class in progress", lesson: "Lesson 3",
+    finding: "Finding types…", prepare: "Prepare to present", overview: "What’s happening now", total: "All groups",
+    classFlow: "Class flow", iterate: "Test & improve", remaining: "47 min left", needsHelp: "Where help is needed",
+    railCopy: "Signals from groups getting stuck on the same idea.", tip: "Observation tip",
+    tipBody: "Before giving an answer, ask “What did you change?” The experiment will become visible.",
+  },
+} as const;
 
-function timeAgo(timestamp?: string) {
-  if (!timestamp) return "방금 전";
-  const minutes = Math.max(0, Math.floor((Date.now() - new Date(timestamp).getTime()) / 60_000));
-  if (minutes < 1) return "방금 전";
-  if (minutes < 60) return `${minutes}분`;
-  return `${Math.floor(minutes / 60)}시간 ${minutes % 60}분`;
+function groupNumber(groupId: string) { return Number(groupId.split("-")[1]); }
+function minutesSince(timestamp?: string) { return timestamp ? Math.max(0, Math.floor((Date.now() - new Date(timestamp).getTime()) / 60_000)) : 0; }
+function timeAgo(timestamp: string | undefined, locale: Locale) {
+  const minutes = minutesSince(timestamp);
+  if (minutes < 1) return COPY[locale].justNow;
+  if (minutes < 60) return locale === "en" ? `${minutes} min` : `${minutes}분`;
+  const hours = Math.floor(minutes / 60);
+  return locale === "en" ? `${hours} hr ${minutes % 60} min` : `${hours}시간 ${minutes % 60}분`;
 }
+function severityFor(groupId: string, alerts: TeacherAlert[]) { return alerts.find((alert) => alert.groupId === groupId)?.severity ?? "clear"; }
+function groupTitle(group: GroupState, locale: Locale) { return locale === "en" ? `${COPY.en.group} ${groupNumber(group.groupId)}` : `${groupNumber(group.groupId)}${COPY.ko.group}`; }
 
-function severityFor(groupId: string, alerts: TeacherAlert[]) {
-  return alerts.find((alert) => alert.groupId === groupId)?.severity ?? "clear";
-}
-
-function GroupCard({
-  group,
-  logs,
-  severity,
-  onClick,
-}: {
-  group: GroupState;
-  logs: Interaction[];
-  severity: "watch" | "intervene" | "clear";
-  onClick: () => void;
-}) {
+function GroupCard({ group, logs, severity, onClick, locale }: { group: GroupState; logs: Interaction[]; severity: "watch" | "intervene" | "clear"; onClick: () => void; locale: Locale }) {
+  const c = COPY[locale];
   const latest = logs[0];
+  const conceptLabels = CONCEPT_LABELS_I18N[locale];
   return (
     <button className={`group-card status-${severity}`} onClick={onClick}>
       <div className="group-card-topline">
-        <span className="group-name"><i />{groupNumber(group.groupId)}모둠</span>
-        <span className={`status-label ${severity}`}>
-          {severity === "intervene" ? "개입 필요" : severity === "watch" ? "지켜보기" : "진행 중"}
-        </span>
+        <span className="group-name"><i />{groupTitle(group, locale)}</span>
+        <span className={`status-label ${severity}`}>{severity === "intervene" ? c.intervene : severity === "watch" ? c.watch : c.progressing}</span>
       </div>
-      <h3>{group.blueprint}</h3>
+      <h3>{blueprintLabel(group.blueprint, locale)}</h3>
       <div className="card-meta-row">
-        <span>{STAGE_LABELS[group.currentStage]}</span>
-        {group.activeConcept && (
-          <span className={`concept-chip concept-tag-${group.activeConcept}`}>
-            {CONCEPT_LABELS[group.activeConcept]}
-          </span>
-        )}
+        <span>{STAGE_LABELS_I18N[locale][group.currentStage]}</span>
+        {group.activeConcept && <span className={`concept-chip concept-tag-${group.activeConcept}`}>{conceptLabels[group.activeConcept]}</span>}
       </div>
       <div className="card-divider" />
-      <p className="last-summary">
-        {latest?.aiResponse.observation ?? "아직 오늘의 도움 요청이 없어요."}
-      </p>
+      <p className="last-summary">{latest ? observationLabel(latest.aiResponse.observation, locale) : c.noHelp}</p>
       <div className="card-foot">
-        <span>{group.stuckSince ? `${timeAgo(group.stuckSince)}째 막힘` : latest ? `${timeAgo(latest.timestamp)} 전 기록` : "준비됨"}</span>
+        <span>{group.stuckSince ? (locale === "en" ? `${timeAgo(group.stuckSince, locale)} ${c.stuck}` : `${timeAgo(group.stuckSince, locale)}${c.stuck}`) : latest ? `${timeAgo(latest.timestamp, locale)} ${c.ago}` : c.ready}</span>
         <span className="card-arrow" aria-hidden="true">↗</span>
       </div>
     </button>
   );
 }
 
-function AlertItem({ alert }: { alert: TeacherAlert }) {
+function AlertItem({ alert, group, locale }: { alert: TeacherAlert; group?: GroupState; locale: Locale }) {
   const [open, setOpen] = useState(alert.severity === "intervene");
+  const c = COPY[locale];
+  const concept = group?.activeConcept;
+  const englishSummary = group && concept
+    ? `Group ${groupNumber(group.groupId)} has been stuck on ${CONCEPT_LABELS_I18N.en[concept]} for ${minutesSince(group.stuckSince)} min`
+    : `Group ${groupNumber(alert.groupId)} needs a closer look`;
   return (
     <article className={`alert-item alert-${alert.severity}`}>
       <button className="alert-head" onClick={() => setOpen((value) => !value)}>
         <span className="alert-icon" aria-hidden="true">{alert.severity === "intervene" ? "!" : "·"}</span>
-        <span><b>{alert.summary}</b><small>{timeAgo(alert.timestamp)} 전 업데이트</small></span>
+        <span><b>{locale === "en" ? englishSummary : alert.summary}</b><small>{timeAgo(alert.timestamp, locale)} {c.updated}</small></span>
         <span className="chevron" aria-hidden="true">{open ? "⌃" : "⌄"}</span>
       </button>
-      {open && (
-        <div className="alert-advice">
-          <span>지금 이렇게 해보세요</span>
-          <p>{alert.suggestedIntervention}</p>
-        </div>
-      )}
+      {open && <div className="alert-advice"><span>{c.tryNow}</span><p>{locale === "en" && concept ? INTERVENTIONS_EN[concept] : alert.suggestedIntervention}</p></div>}
     </article>
   );
 }
 
-function LogDrawer({
-  group,
-  logs,
-  onClose,
-}: {
-  group: GroupState;
-  logs: Interaction[];
-  onClose: () => void;
-}) {
+function englishBadgeEvidence(group: GroupState, logs: Interaction[]) {
+  if (!logs.length) return "This group is ready to turn its first question into an experiment.";
+  const concepts = [...new Set(logs.flatMap((log) => log.conceptTags))].map((tag) => CONCEPT_LABELS_I18N.en[tag]);
+  return `The group recorded ${logs.length} experiments and connected ideas about ${concepts.slice(0, 3).join(", ")}.`;
+}
+
+function LogDrawer({ group, logs, onClose, locale }: { group: GroupState; logs: Interaction[]; onClose: () => void; locale: Locale }) {
+  const c = COPY[locale];
+  const conceptLabels = CONCEPT_LABELS_I18N[locale];
   return (
     <div className="drawer-backdrop" onMouseDown={onClose}>
-      <aside className="log-drawer" onMouseDown={(event) => event.stopPropagation()} aria-label={`${groupNumber(group.groupId)}모둠 기록`}>
-        <button className="close-button" onClick={onClose} aria-label="닫기">×</button>
+      <aside className="log-drawer" onMouseDown={(event) => event.stopPropagation()} aria-label={`${groupTitle(group, locale)} log`}>
+        <button className="close-button" onClick={onClose} aria-label={c.close}>×</button>
         <p className="eyebrow">GROUP {String(groupNumber(group.groupId)).padStart(2, "0")}</p>
-        <h2>{group.blueprint}</h2>
-        <div className="drawer-pills">
-          <span>{STAGE_LABELS[group.currentStage]}</span>
-          {group.activeConcept && <span className={`concept-chip concept-tag-${group.activeConcept}`}>{CONCEPT_LABELS[group.activeConcept]}</span>}
-        </div>
-        {group.badge && (
-          <div className="drawer-badge">
-            <span>오늘의 유형</span><strong>{group.badge.archetype}</strong><p>{group.badge.evidence}</p>
-          </div>
-        )}
+        <h2>{blueprintLabel(group.blueprint, locale)}</h2>
+        <div className="drawer-pills"><span>{STAGE_LABELS_I18N[locale][group.currentStage]}</span>{group.activeConcept && <span className={`concept-chip concept-tag-${group.activeConcept}`}>{conceptLabels[group.activeConcept]}</span>}</div>
+        {group.badge && <div className="drawer-badge"><span>{c.todayType}</span><strong>{locale === "en" ? ARCHETYPE_EN[group.badge.archetype] ?? group.badge.archetype : group.badge.archetype}</strong><p>{locale === "en" ? englishBadgeEvidence(group, logs) : group.badge.evidence}</p></div>}
         <div className="timeline">
           {logs.length ? logs.map((log) => (
             <article className="timeline-item" key={log.id}>
               <div className={`timeline-dot level-${log.escalationLevel}`} />
               <div className="timeline-content">
-                <div className="timeline-meta">
-                  <span>{SYMPTOMS.find((item) => item.id === log.symptom)?.label}</span>
-                  <time>{new Date(log.timestamp).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}</time>
-                </div>
-                <p>{log.aiResponse.observation}</p>
+                <div className="timeline-meta"><span>{SYMPTOM_LABELS_I18N[locale][log.symptom]}</span><time>{new Date(log.timestamp).toLocaleTimeString(locale === "en" ? "en-US" : "ko-KR", { hour: "2-digit", minute: "2-digit" })}</time></div>
+                <p>{observationLabel(log.aiResponse.observation, locale)}</p>
                 <div className="timeline-tags">
-                  {log.conceptTags.map((tag) => <span className={`concept-chip concept-tag-${tag}`} key={tag}>{CONCEPT_LABELS[tag]}</span>)}
-                  <span>{log.experimentResult === "worked" ? "✓ 해결" : log.experimentResult === "failed" ? "× 계속 실험" : "실험 중"}</span>
-                  {log.escalationLevel > 0 && <span>도움 {log.escalationLevel + 1}단계</span>}
+                  {log.conceptTags.map((tag) => <span className={`concept-chip concept-tag-${tag}`} key={tag}>{conceptLabels[tag]}</span>)}
+                  <span>{log.experimentResult === "worked" ? c.solved : log.experimentResult === "failed" ? c.testing : c.inProgress}</span>
+                  {log.escalationLevel > 0 && <span>{c.helpLevel} {log.escalationLevel + 1}{c.level}</span>}
                 </div>
               </div>
             </article>
-          )) : <div className="empty-log"><span>○</span><p>아직 도움 요청이 없어요.<br />이 모둠은 바로 시연에 사용할 수 있어요.</p></div>}
+          )) : <div className="empty-log"><span>○</span><p>{c.emptyLog}<br />{c.demoReady}</p></div>}
         </div>
       </aside>
     </div>
   );
 }
 
-function BadgeGallery({ state, onClose }: { state: AppState; onClose: () => void }) {
+function BadgeGallery({ state, logsByGroup, onClose, locale }: { state: AppState; logsByGroup: Record<string, Interaction[]>; onClose: () => void; locale: Locale }) {
+  const c = COPY[locale];
   return (
-    <div className="badge-overlay">
-      <section className="badge-gallery">
-        <button className="close-button" onClick={onClose} aria-label="닫기">×</button>
-        <p className="eyebrow">PRESENTATION READY</p>
-        <h2>우리 반의 오늘의 유형</h2>
-        <p className="badge-intro">성격표가 아니에요. 오늘 실제로 한 행동에서 발견한 메이커의 모습이에요.</p>
-        <div className="badge-grid">
-          {state.groups.map((group) => (
-            <article className="badge-card" key={group.groupId}>
-              <span>{groupNumber(group.groupId)}모둠</span>
-              <h3>{group.badge?.archetype ?? "발견 중"}</h3>
-              <p>{group.badge?.evidence}</p>
-              <small>다음 도전</small>
-              <b>{group.badge?.nextChallenge}</b>
-            </article>
-          ))}
-        </div>
-      </section>
-    </div>
+    <div className="badge-overlay"><section className="badge-gallery">
+      <button className="close-button" onClick={onClose} aria-label={c.close}>×</button>
+      <p className="eyebrow">PRESENTATION READY</p><h2>{c.classTypes}</h2><p className="badge-intro">{c.badgeIntro}</p>
+      <div className="badge-grid">{state.groups.map((group) => {
+        const archetype = group.badge?.archetype;
+        return <article className="badge-card" key={group.groupId}>
+          <span>{groupTitle(group, locale)}</span><h3>{archetype ? (locale === "en" ? ARCHETYPE_EN[archetype] ?? archetype : archetype) : c.discovering}</h3>
+          <p>{group.badge ? (locale === "en" ? englishBadgeEvidence(group, logsByGroup[group.groupId]) : group.badge.evidence) : ""}</p>
+          <small>{c.nextChallenge}</small><b>{group.badge ? (locale === "en" ? NEXT_CHALLENGE_EN[archetype ?? ""] ?? group.badge.nextChallenge : group.badge.nextChallenge) : ""}</b>
+        </article>;
+      })}</div>
+    </section></div>
   );
 }
 
-export function TeacherDashboard({ initialState }: { initialState: AppState }) {
+export function TeacherDashboard({ initialState, locale }: { initialState: AppState; locale: Locale }) {
+  const c = COPY[locale];
   const [state, setState] = useState(initialState);
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [showBadges, setShowBadges] = useState(false);
   const [badgeLoading, setBadgeLoading] = useState(false);
   useEffect(() => {
     const poll = window.setInterval(async () => {
-      try {
-        const response = await fetch("/api/state", { cache: "no-store" });
-        if (response.ok) setState(await response.json());
-      } catch {
-        // Keep the last good classroom snapshot visible.
-      }
+      try { const response = await fetch("/api/state", { cache: "no-store" }); if (response.ok) setState(await response.json()); } catch { /* keep the last good snapshot */ }
     }, 5_000);
     return () => window.clearInterval(poll);
   }, []);
-
-  const logsByGroup = useMemo(() => Object.fromEntries(state.groups.map((group) => [
-    group.groupId,
-    state.interactions.filter((log) => log.groupId === group.groupId).sort((a, b) => b.timestamp.localeCompare(a.timestamp)),
-  ])), [state]);
+  const logsByGroup = useMemo(() => Object.fromEntries(state.groups.map((group) => [group.groupId, state.interactions.filter((log) => log.groupId === group.groupId).sort((a, b) => b.timestamp.localeCompare(a.timestamp))])), [state]);
   const interventionCount = state.alerts.filter((alert) => alert.severity === "intervene").length;
   const watchCount = state.alerts.filter((alert) => alert.severity === "watch").length;
   const selected = state.groups.find((group) => group.groupId === selectedGroup);
 
   async function prepareBadges() {
     setBadgeLoading(true);
-    try {
-      await fetch("/api/badges", { method: "POST" });
-      const fresh = await fetch("/api/state", { cache: "no-store" });
-      if (fresh.ok) setState(await fresh.json());
-      setShowBadges(true);
-    } finally {
-      setBadgeLoading(false);
-    }
+    try { await fetch("/api/badges", { method: "POST" }); const fresh = await fetch("/api/state", { cache: "no-store" }); if (fresh.ok) setState(await fresh.json()); setShowBadges(true); }
+    finally { setBadgeLoading(false); }
   }
 
   return (
     <main className="teacher-page">
       <header className="teacher-header">
-        <Link className="teacher-brand" href="/"><span className="brand-mini">✦</span><span>Maker TA<small>열린 메이킹 수업 조교</small></span></Link>
-        <div className="class-live"><i />수업 진행 중 <span>·</span> 3차시</div>
-        <button className="button button-dark" onClick={prepareBadges} disabled={badgeLoading}>
-          <span aria-hidden="true">✦</span>{badgeLoading ? "유형 찾는 중…" : "발표 준비"}
-        </button>
+        <Link className="teacher-brand" href={withLocale("/", locale)}><span className="brand-mini">✦</span><span>Maker TA<small>{c.assistant}</small></span></Link>
+        <div className="class-live"><i />{c.live} <span>·</span> {c.lesson}</div>
+        <button className="button button-dark" onClick={prepareBadges} disabled={badgeLoading}><span aria-hidden="true">✦</span>{badgeLoading ? c.finding : c.prepare}</button>
       </header>
-
       <div className="teacher-shell">
         <section className="dashboard-main">
-          <div className="dashboard-title-row">
-            <div><p className="eyebrow">CLASSROOM OVERVIEW</p><h1>지금, 우리 반은</h1></div>
-            <div className="summary-stats">
-              <div><strong>{state.groups.length}</strong><span>전체 모둠</span></div>
-              <div className="stat-amber"><strong>{watchCount}</strong><span>지켜보기</span></div>
-              <div className="stat-red"><strong>{interventionCount}</strong><span>개입 필요</span></div>
-            </div>
-          </div>
-          <div className="stage-strip">
-            <span>수업 흐름</span>
-            <div className="stage-track"><i className="done" /><i className="done" /><i className="active" /><i /><i /></div>
-            <b>고쳐 만들기</b><small>47분 남음</small>
-          </div>
-          <div className="group-grid">
-            {state.groups.map((group) => (
-              <GroupCard key={group.groupId} group={group} logs={logsByGroup[group.groupId]} severity={severityFor(group.groupId, state.alerts)} onClick={() => setSelectedGroup(group.groupId)} />
-            ))}
-          </div>
+          <div className="dashboard-title-row"><div><p className="eyebrow">CLASSROOM OVERVIEW</p><h1>{c.overview}</h1></div><div className="summary-stats"><div><strong>{state.groups.length}</strong><span>{c.total}</span></div><div className="stat-amber"><strong>{watchCount}</strong><span>{c.watch}</span></div><div className="stat-red"><strong>{interventionCount}</strong><span>{c.intervene}</span></div></div></div>
+          <div className="stage-strip"><span>{c.classFlow}</span><div className="stage-track"><i className="done" /><i className="done" /><i className="active" /><i /><i /></div><b>{c.iterate}</b><small>{c.remaining}</small></div>
+          <div className="group-grid">{state.groups.map((group) => <GroupCard key={group.groupId} group={group} logs={logsByGroup[group.groupId]} severity={severityFor(group.groupId, state.alerts)} onClick={() => setSelectedGroup(group.groupId)} locale={locale} />)}</div>
         </section>
-
         <aside className="alert-rail">
-          <div className="rail-heading"><div><p className="eyebrow">LIVE SIGNALS</p><h2>도움이 필요한 곳</h2></div><span>{state.alerts.length}</span></div>
-          <p className="rail-copy">아이들이 같은 개념에서 막힌 흐름을 모았어요.</p>
-          <div className="alert-list">
-            {state.alerts.map((alert) => <AlertItem alert={alert} key={alert.id} />)}
-          </div>
-          <div className="teacher-tip"><span aria-hidden="true">☼</span><div><b>오늘의 관찰 팁</b><p>정답을 말하기 전, “무엇을 바꿔 봤어?”라고 물으면 아이의 실험이 보여요.</p></div></div>
+          <div className="rail-heading"><div><p className="eyebrow">LIVE SIGNALS</p><h2>{c.needsHelp}</h2></div><span>{state.alerts.length}</span></div><p className="rail-copy">{c.railCopy}</p>
+          <div className="alert-list">{state.alerts.map((alert) => <AlertItem alert={alert} group={state.groups.find((group) => group.groupId === alert.groupId)} locale={locale} key={alert.id} />)}</div>
+          <div className="teacher-tip"><span aria-hidden="true">☼</span><div><b>{c.tip}</b><p>{c.tipBody}</p></div></div>
         </aside>
       </div>
-
-      {selected && <LogDrawer group={selected} logs={logsByGroup[selected.groupId]} onClose={() => setSelectedGroup(null)} />}
-      {showBadges && <BadgeGallery state={state} onClose={() => setShowBadges(false)} />}
+      {selected && <LogDrawer group={selected} logs={logsByGroup[selected.groupId]} onClose={() => setSelectedGroup(null)} locale={locale} />}
+      {showBadges && <BadgeGallery state={state} logsByGroup={logsByGroup} onClose={() => setShowBadges(false)} locale={locale} />}
     </main>
   );
 }
