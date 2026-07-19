@@ -1,16 +1,25 @@
 import seedData from "@/data/seed.json";
-import { CONCEPT_LABELS, INTERVENTIONS } from "@/lib/constants";
+import {
+  BUILD_FORMATS,
+  CONCEPT_LABELS,
+  DEFAULT_TEACHER_CALL_MINUTES,
+  INTERVENTIONS,
+  SAMPLE_CLASS_ID,
+  SAMPLE_TEACHER_CALL_MINUTES,
+} from "@/lib/constants";
 import type {
   AppState,
   Badge,
+  BuildChecklist,
   ConceptTag,
+  DesignAnswer,
   GroupState,
   Interaction,
   TeacherAlert,
 } from "@/lib/types";
 
 declare global {
-  var makerTaState: AppState | undefined;
+  var makerTaClasses: Record<string, AppState> | undefined;
 }
 
 function shiftTimestamp(value: string, delta: number) {
@@ -18,7 +27,7 @@ function shiftTimestamp(value: string, delta: number) {
 }
 
 function createFreshState(): AppState {
-  const raw = structuredClone(seedData) as AppState;
+  const raw = structuredClone(seedData) as unknown as AppState;
   const delta = Date.now() - new Date(raw.generatedAt).getTime();
   raw.generatedAt = new Date().toISOString();
   raw.groups = raw.groups.map((group) => ({
@@ -31,21 +40,34 @@ function createFreshState(): AppState {
     ...interaction,
     timestamp: shiftTimestamp(interaction.timestamp, delta),
   }));
-  return raw;
+  return {
+    ...raw,
+    classId: SAMPLE_CLASS_ID,
+    settings: {
+      groupCount: raw.groups.length,
+      includeLesson1: true,
+      teacherCallMinutes: SAMPLE_TEACHER_CALL_MINUTES,
+      ...raw.settings,
+    },
+  } as AppState;
 }
 
-function state() {
-  globalThis.makerTaState ??= createFreshState();
-  return globalThis.makerTaState;
+function classes() {
+  globalThis.makerTaClasses ??= { [SAMPLE_CLASS_ID]: createFreshState() };
+  return globalThis.makerTaClasses;
 }
 
-export function getGroup(groupId: string) {
-  return state().groups.find((group) => group.groupId === groupId);
+function state(classId = SAMPLE_CLASS_ID) {
+  return classes()[classId];
 }
 
-export function getGroupInteractions(groupId: string) {
-  return state()
-    .interactions.filter((interaction) => interaction.groupId === groupId)
+export function getGroup(groupId: string, classId = SAMPLE_CLASS_ID) {
+  return state(classId)?.groups.find((group) => group.groupId === groupId);
+}
+
+export function getGroupInteractions(groupId: string, classId = SAMPLE_CLASS_ID) {
+  return (state(classId)?.interactions ?? [])
+    .filter((interaction) => interaction.groupId === groupId)
     .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
 }
 
@@ -54,8 +76,8 @@ function minutesSince(timestamp?: string) {
   return Math.max(0, Math.floor((Date.now() - new Date(timestamp).getTime()) / 60_000));
 }
 
-function unresolvedForConcept(groupId: string, concept: ConceptTag) {
-  return getGroupInteractions(groupId)
+function unresolvedForConcept(groupId: string, concept: ConceptTag, classId: string) {
+  return getGroupInteractions(groupId, classId)
     .filter(
       (interaction) =>
         interaction.conceptTags.includes(concept) &&
@@ -64,12 +86,16 @@ function unresolvedForConcept(groupId: string, concept: ConceptTag) {
     .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
 }
 
-function makeAlert(group: GroupState): TeacherAlert | null {
+function makeAlert(group: GroupState, classId: string): TeacherAlert | null {
   if (!group.activeConcept || !group.stuckSince) return null;
 
+  const current = state(classId);
+  if (!current) return null;
+  const teacherCallMinutes = current.settings.teacherCallMinutes;
+  const watchMinutes = Math.ceil(teacherCallMinutes * 0.4);
   const minutes = minutesSince(group.stuckSince);
-  const unresolved = unresolvedForConcept(group.groupId, group.activeConcept);
-  const latest = getGroupInteractions(group.groupId).slice(0, 2);
+  const unresolved = unresolvedForConcept(group.groupId, group.activeConcept, classId);
+  const latest = getGroupInteractions(group.groupId, classId).slice(0, 2);
   const lowConfidence =
     latest.length === 2 &&
     latest.every((interaction) => interaction.aiResponse.confidence === "low");
@@ -77,14 +103,14 @@ function makeAlert(group: GroupState): TeacherAlert | null {
     (interaction) => interaction.escalationLevel === 2,
   );
   const severity =
-    minutes >= 25 || lowConfidence || reachedLevelTwo ? "intervene" : "watch";
+    minutes >= teacherCallMinutes || lowConfidence || reachedLevelTwo ? "intervene" : "watch";
 
-  if (severity === "watch" && minutes < 8 && unresolved.length < 2) return null;
+  if (severity === "watch" && minutes < watchMinutes && unresolved.length < 2) return null;
 
   const label = CONCEPT_LABELS[group.activeConcept];
   const reason = lowConfidence
     ? "사진 진단의 확신이 두 번 연속 낮음"
-    : reachedLevelTwo && minutes < 25
+    : reachedLevelTwo && minutes < teacherCallMinutes
       ? "설명 단계까지 갔지만 해결되지 않음"
       : `${label} 개념에서 ${minutes}분째 고착`;
 
@@ -98,10 +124,11 @@ function makeAlert(group: GroupState): TeacherAlert | null {
   };
 }
 
-export function getState(): AppState {
-  const current = state();
+export function getState(classId = SAMPLE_CLASS_ID): AppState | null {
+  const current = state(classId);
+  if (!current) return null;
   current.alerts = current.groups
-    .map(makeAlert)
+    .map((group) => makeAlert(group, classId))
     .filter((alert): alert is TeacherAlert => Boolean(alert))
     .sort((a, b) => {
       if (a.severity !== b.severity) return a.severity === "intervene" ? -1 : 1;
@@ -110,9 +137,10 @@ export function getState(): AppState {
   return structuredClone(current);
 }
 
-export function escalationFor(groupId: string, concept: ConceptTag) {
-  const group = getGroup(groupId);
-  const relevant = getGroupInteractions(groupId).filter((interaction) =>
+export function escalationFor(groupId: string, concept: ConceptTag, classId = SAMPLE_CLASS_ID) {
+  const current = state(classId);
+  const group = getGroup(groupId, classId);
+  const relevant = getGroupInteractions(groupId, classId).filter((interaction) =>
     interaction.conceptTags.includes(concept),
   );
   const failed = relevant.filter(
@@ -124,13 +152,15 @@ export function escalationFor(groupId: string, concept: ConceptTag) {
   const stuckMinutes =
     group?.activeConcept === concept ? minutesSince(group.stuckSince) : 0;
 
-  if (failed >= 4 || stuckMinutes >= 20) return 2 as const;
+  const principleMinutes = Math.ceil((current?.settings.teacherCallMinutes ?? SAMPLE_TEACHER_CALL_MINUTES) * 0.8);
+  if (failed >= 4 || stuckMinutes >= principleMinutes) return 2 as const;
   if (failed >= 2 || dontKnow >= 2) return 1 as const;
   return 0 as const;
 }
 
-export function addInteraction(interaction: Interaction) {
-  const current = state();
+export function addInteraction(interaction: Interaction, classId = SAMPLE_CLASS_ID) {
+  const current = state(classId);
+  if (!current) return null;
   current.interactions.push(interaction);
   const group = current.groups.find((item) => item.groupId === interaction.groupId);
   if (group && !group.activeConcept && !group.stuckSince) {
@@ -144,8 +174,10 @@ export function addInteraction(interaction: Interaction) {
 export function updateInteraction(
   interactionId: string,
   update: Pick<Interaction, "selectedHypothesis"> | Pick<Interaction, "experimentResult">,
+  classId = SAMPLE_CLASS_ID,
 ) {
-  const current = state();
+  const current = state(classId);
+  if (!current) return null;
   const interaction = current.interactions.find((item) => item.id === interactionId);
   if (!interaction) return null;
 
@@ -212,19 +244,22 @@ function badgeFromLog(group: GroupState, logs: Interaction[]): Badge {
   };
 }
 
-export function generateBadges() {
-  const current = state();
+export function generateBadges(classId = SAMPLE_CLASS_ID) {
+  const current = state(classId);
+  if (!current) return [];
   for (const group of current.groups) {
     group.currentStage = "present";
-    group.badge = badgeFromLog(group, getGroupInteractions(group.groupId));
+    group.badge = badgeFromLog(group, getGroupInteractions(group.groupId, classId));
   }
   return current.groups.map((group) => ({ groupId: group.groupId, badge: group.badge }));
 }
 
 export function applyGeneratedBadges(
   generated: Array<{ groupId: string; archetype: string; evidence: string; nextChallenge: string }>,
+  classId = SAMPLE_CLASS_ID,
 ) {
-  const current = state();
+  const current = state(classId);
+  if (!current) return [];
   for (const item of generated) {
     const group = current.groups.find((candidate) => candidate.groupId === item.groupId);
     if (!group) continue;
@@ -236,4 +271,91 @@ export function applyGeneratedBadges(
     };
   }
   return current.groups.map((group) => ({ groupId: group.groupId, badge: group.badge }));
+}
+
+export function createClass({
+  groupCount,
+  includeLesson1,
+  teacherCallMinutes = DEFAULT_TEACHER_CALL_MINUTES,
+}: {
+  groupCount: number;
+  includeLesson1: boolean;
+  teacherCallMinutes?: number;
+}) {
+  const classId = `class-${crypto.randomUUID().slice(0, 8)}`;
+  const checklist: BuildChecklist = {
+    designConfirmed: false,
+    wiringConnected: false,
+    structureBuilt: false,
+  };
+  const next: AppState = {
+    classId,
+    generatedAt: new Date().toISOString(),
+    settings: { groupCount, includeLesson1, teacherCallMinutes },
+    groups: Array.from({ length: groupCount }, (_, index) => ({
+      groupId: `group-${index + 1}`,
+      groupName: `${index + 1}모둠`,
+      blueprint: "",
+      currentStage: includeLesson1 ? "assemble_kit" : "design",
+      checklist: structuredClone(checklist),
+    })),
+    interactions: [],
+    alerts: [],
+    buildFormats: structuredClone(BUILD_FORMATS),
+  };
+  classes()[classId] = next;
+  return structuredClone(next);
+}
+
+function cleanSkin(idea: string) {
+  const clean = idea.trim().replace(/[!！?.。]+$/g, "").replace(/(이요|요)$/u, "").trim();
+  return clean || idea.trim();
+}
+
+export function completeGroupOnboarding({
+  classId,
+  groupId,
+  groupName,
+  idea,
+  formatId,
+  answers,
+  designRisk,
+}: {
+  classId: string;
+  groupId: string;
+  groupName: string;
+  idea: string;
+  formatId: string;
+  answers: DesignAnswer[];
+  designRisk: boolean;
+}) {
+  const current = state(classId);
+  const group = getGroup(groupId, classId);
+  const format = current?.buildFormats.find((candidate) => candidate.id === formatId);
+  if (!current || !group || !format) return null;
+  const skin = cleanSkin(idea);
+  group.groupName = groupName.trim();
+  group.blueprint = `${format.mechanism} — ${skin}`;
+  group.currentStage = current.settings.includeLesson1 ? "assemble_kit" : "build";
+  group.designSpec = {
+    idea: idea.trim(),
+    formatId,
+    mechanism: format.mechanism,
+    skin,
+    answers: structuredClone(answers),
+  };
+  group.designRisk = designRisk;
+  group.checklist ??= { designConfirmed: false, wiringConnected: false, structureBuilt: false };
+  return structuredClone(group);
+}
+
+export function updateGroupChecklist(
+  classId: string,
+  groupId: string,
+  checklist: BuildChecklist,
+) {
+  const group = getGroup(groupId, classId);
+  if (!group) return null;
+  group.checklist = structuredClone(checklist);
+  return structuredClone(group);
 }

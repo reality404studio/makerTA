@@ -21,12 +21,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         </p>
         <div className="launch-actions">
           <Link className="button button-primary button-large" href={withLocale("/teacher", locale)}>
-            <span>{en ? "Teacher dashboard" : "선생님 대시보드"}</span><span aria-hidden="true">→</span>
+            <span>{en ? "Explore the sample class" : "샘플 수업 둘러보기"}</span><span aria-hidden="true">→</span>
           </Link>
-          <Link className="button button-secondary button-large" href={withLocale("/student/group-1", locale)}>
-            <span>{en ? "Group 1 tablet" : "1모둠 태블릿"}</span><span aria-hidden="true">→</span>
+          <Link className="button button-secondary button-large" href={withLocale("/new", locale)}>
+            <span>{en ? "Start a new class" : "새 수업 시작하기"}</span><span aria-hidden="true">→</span>
           </Link>
         </div>
+        <Link className="sample-student-link" href={withLocale("/student/group-1", locale)}>{en ? "Or open the sample Group 1 tablet" : "또는 샘플 1모둠 태블릿 열기"}</Link>
         <div className="launch-proof">
           <span><b>12</b> {en ? "groups" : "개 모둠"}</span><i />
           <span><b>{en ? "5 sec" : "5초"}</b> {en ? "live refresh" : "마다 갱신"}</span><i />

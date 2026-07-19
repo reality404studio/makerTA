@@ -25,6 +25,7 @@ const conceptForSymptom: Record<Symptom, ConceptTag> = {
 
 export async function POST(request: Request) {
   const body = (await request.json()) as {
+    classId?: string;
     groupId?: string;
     symptom?: Symptom;
     studentText?: string;
@@ -35,16 +36,18 @@ export async function POST(request: Request) {
   if (!body.groupId || !body.symptom || !validSymptoms.has(body.symptom)) {
     return Response.json({ error: locale === "en" ? "Please check the help request." : "도움 요청 내용을 확인해 주세요." }, { status: 400 });
   }
-  const group = getGroup(body.groupId);
+  const group = getGroup(body.groupId, body.classId);
   if (!group) return Response.json({ error: locale === "en" ? "We could not find that group." : "모둠을 찾을 수 없어요." }, { status: 404 });
 
   const likelyConcept = group.activeConcept ?? conceptForSymptom[body.symptom];
-  const escalationLevel = escalationFor(body.groupId, likelyConcept);
-  const { diagnosis, usedFallback } = await diagnose({
+  const escalationLevel = escalationFor(body.groupId, likelyConcept, body.classId);
+  const { diagnosis, usedFallback, promptContext } = await diagnose({
     symptom: body.symptom,
     studentText: body.studentText,
     photoDataUrl: body.photoDataUrl,
     blueprint: group.blueprint,
+    designSpec: group.designSpec,
+    checklist: group.checklist,
     activeConcept: group.activeConcept,
     escalationLevel,
     locale,
@@ -66,6 +69,6 @@ export async function POST(request: Request) {
     resolved: false,
     escalationLevel,
   };
-  addInteraction(interaction);
-  return Response.json({ interaction, usedFallback });
+  addInteraction(interaction, body.classId);
+  return Response.json({ interaction, usedFallback, promptContext });
 }

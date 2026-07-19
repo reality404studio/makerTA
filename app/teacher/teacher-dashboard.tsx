@@ -12,6 +12,7 @@ import {
   observationLabel,
   STAGE_LABELS_I18N,
   SYMPTOM_LABELS_I18N,
+  withClassLocale,
   withLocale,
   type Locale,
 } from "@/lib/i18n";
@@ -31,6 +32,7 @@ const COPY = {
     classFlow: "수업 흐름", iterate: "고쳐 만들기", needsHelp: "도움이 필요한 곳",
     railCopy: "아이들이 같은 개념에서 막힌 흐름을 모았어요.", tip: "오늘의 관찰 팁",
     tipBody: "정답을 말하기 전, “무엇을 바꿔 봤어?”라고 물으면 아이의 실험이 보여요.",
+    design: "설계", designRisk: "설계 흔들림", openTablet: "모둠 태블릿 열기",
   },
   en: {
     group: "Group", intervene: "Step in", watch: "Watch", progressing: "On track",
@@ -44,6 +46,7 @@ const COPY = {
     classFlow: "Class flow", iterate: "Test & improve", needsHelp: "Where help is needed",
     railCopy: "Signals from groups getting stuck on the same idea.", tip: "Observation tip",
     tipBody: "Before giving an answer, ask “What did you change?” The experiment will become visible.",
+    design: "Design", designRisk: "Design wobble", openTablet: "Open group tablet",
   },
 } as const;
 
@@ -57,7 +60,13 @@ function timeAgo(timestamp: string | undefined, locale: Locale) {
   return locale === "en" ? `${hours} hr ${minutes % 60} min` : `${hours}시간 ${minutes % 60}분`;
 }
 function severityFor(groupId: string, alerts: TeacherAlert[]) { return alerts.find((alert) => alert.groupId === groupId)?.severity ?? "clear"; }
-function groupTitle(group: GroupState, locale: Locale) { return locale === "en" ? `${COPY.en.group} ${groupNumber(group.groupId)}` : `${groupNumber(group.groupId)}${COPY.ko.group}`; }
+function groupTitle(group: GroupState, locale: Locale) { return group.groupName || (locale === "en" ? `${COPY.en.group} ${groupNumber(group.groupId)}` : `${groupNumber(group.groupId)}${COPY.ko.group}`); }
+function designSummary(group: GroupState) {
+  if (!group.designSpec) return null;
+  const moving = group.designSpec.answers.find((answer) => answer.questionId === "moving_part")?.answer;
+  const returning = group.designSpec.answers.find((answer) => answer.questionId === "return")?.answer;
+  return [moving, returning].filter(Boolean).join(" · ");
+}
 
 function GroupCard({ group, logs, severity, onClick, locale }: { group: GroupState; logs: Interaction[]; severity: "watch" | "intervene" | "clear"; onClick: () => void; locale: Locale }) {
   const c = COPY[locale];
@@ -73,7 +82,9 @@ function GroupCard({ group, logs, severity, onClick, locale }: { group: GroupSta
       <div className="card-meta-row">
         <span>{STAGE_LABELS_I18N[locale][group.currentStage]}</span>
         {group.activeConcept && <span className={`concept-chip concept-tag-${group.activeConcept}`}>{conceptLabels[group.activeConcept]}</span>}
+        {group.designRisk && <span className="design-risk-tag">{c.designRisk}</span>}
       </div>
+      {group.designSpec && <p className="card-design-line"><b>{c.design}</b> · {designSummary(group)}</p>}
       <div className="card-divider" />
       <p className="last-summary">{latest ? observationLabel(latest.aiResponse.observation, locale) : c.noHelp}</p>
       <div className="card-foot">
@@ -120,7 +131,7 @@ function englishBadgeEvidence(group: GroupState, logs: Interaction[]) {
   return `They recorded the concrete change “${observation}” and used it to choose the next experiment.`;
 }
 
-function LogDrawer({ group, logs, onClose, locale }: { group: GroupState; logs: Interaction[]; onClose: () => void; locale: Locale }) {
+function LogDrawer({ group, logs, onClose, locale, classId }: { group: GroupState; logs: Interaction[]; onClose: () => void; locale: Locale; classId: string }) {
   const c = COPY[locale];
   const conceptLabels = CONCEPT_LABELS_I18N[locale];
   const [expandedPhoto, setExpandedPhoto] = useState<string | null>(null);
@@ -131,6 +142,8 @@ function LogDrawer({ group, logs, onClose, locale }: { group: GroupState; logs: 
         <p className="eyebrow">GROUP {String(groupNumber(group.groupId)).padStart(2, "0")}</p>
         <h2>{blueprintLabel(group.blueprint, locale)}</h2>
         <div className="drawer-pills"><span>{STAGE_LABELS_I18N[locale][group.currentStage]}</span>{group.activeConcept && <span className={`concept-chip concept-tag-${group.activeConcept}`}>{conceptLabels[group.activeConcept]}</span>}</div>
+        {group.designSpec && <details className="design-details"><summary>{c.design}{group.designRisk && <span className="design-risk-tag">{c.designRisk}</span>}<i>⌄</i></summary><p><b>{group.designSpec.skin} · {group.designSpec.mechanism}</b></p><ul>{group.designSpec.answers.map((answer) => <li key={answer.questionId}><span>{answer.question}</span><b>{answer.answer}</b></li>)}</ul></details>}
+        <Link className="drawer-tablet-link" href={withClassLocale(`/student/${group.groupId}`, locale, classId)}>{c.openTablet}<span>↗</span></Link>
         {group.badge && <div className="drawer-badge"><span>{c.todayType}</span><strong>{locale === "en" ? ARCHETYPE_EN[group.badge.archetype] ?? group.badge.archetype : group.badge.archetype}</strong><p>{locale === "en" ? englishBadgeEvidence(group, logs) : group.badge.evidence}</p></div>}
         <div className="timeline">
           {logs.length ? logs.map((log) => (
@@ -173,7 +186,7 @@ function BadgeGallery({ state, logsByGroup, onClose, locale }: { state: AppState
   );
 }
 
-export function TeacherDashboard({ initialState, locale }: { initialState: AppState; locale: Locale }) {
+export function TeacherDashboard({ initialState, locale, classId }: { initialState: AppState; locale: Locale; classId: string }) {
   const c = COPY[locale];
   const [state, setState] = useState(initialState);
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
@@ -181,11 +194,12 @@ export function TeacherDashboard({ initialState, locale }: { initialState: AppSt
   const [badgeLoading, setBadgeLoading] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date(initialState.generatedAt).getTime());
   useEffect(() => {
+    const stateUrl = classId === "sample" ? "/api/state" : `/api/state?classId=${encodeURIComponent(classId)}`;
     const poll = window.setInterval(async () => {
-      try { const response = await fetch("/api/state", { cache: "no-store" }); if (response.ok) setState(await response.json()); setCurrentTime(Date.now()); } catch { /* keep the last good snapshot */ }
+      try { const response = await fetch(stateUrl, { cache: "no-store" }); if (response.ok) setState(await response.json()); setCurrentTime(Date.now()); } catch { /* keep the last good snapshot */ }
     }, 5_000);
     return () => window.clearInterval(poll);
-  }, []);
+  }, [classId]);
   const logsByGroup = useMemo(() => Object.fromEntries(state.groups.map((group) => [group.groupId, state.interactions.filter((log) => log.groupId === group.groupId).sort((a, b) => b.timestamp.localeCompare(a.timestamp))])), [state]);
   const interventionCount = state.alerts.filter((alert) => alert.severity === "intervene").length;
   const watchCount = state.alerts.filter((alert) => alert.severity === "watch").length;
@@ -195,7 +209,7 @@ export function TeacherDashboard({ initialState, locale }: { initialState: AppSt
 
   async function prepareBadges() {
     setBadgeLoading(true);
-    try { await fetch("/api/badges", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ locale }) }); const fresh = await fetch("/api/state", { cache: "no-store" }); if (fresh.ok) setState(await fresh.json()); setShowBadges(true); }
+    try { await fetch("/api/badges", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ locale, classId }) }); const stateUrl = classId === "sample" ? "/api/state" : `/api/state?classId=${encodeURIComponent(classId)}`; const fresh = await fetch(stateUrl, { cache: "no-store" }); if (fresh.ok) setState(await fresh.json()); setShowBadges(true); }
     finally { setBadgeLoading(false); }
   }
 
@@ -218,7 +232,7 @@ export function TeacherDashboard({ initialState, locale }: { initialState: AppSt
           <div className="teacher-tip"><span aria-hidden="true">☼</span><div><b>{c.tip}</b><p>{c.tipBody}</p></div></div>
         </aside>
       </div>
-      {selected && <LogDrawer group={selected} logs={logsByGroup[selected.groupId]} onClose={() => setSelectedGroup(null)} locale={locale} />}
+      {selected && <LogDrawer group={selected} logs={logsByGroup[selected.groupId]} onClose={() => setSelectedGroup(null)} locale={locale} classId={classId} />}
       {showBadges && <BadgeGallery state={state} logsByGroup={logsByGroup} onClose={() => setShowBadges(false)} locale={locale} />}
     </main>
   );

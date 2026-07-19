@@ -51,12 +51,40 @@ export type Badge = {
   nextChallenge: string;
 };
 
+export type DesignQuestionId = "moving_part" | "servo_position" | "support" | "return";
+
+export type DesignAnswer = {
+  questionId: DesignQuestionId;
+  question: string;
+  answerId: string;
+  answer: string;
+  unknown: boolean;
+};
+
+export type DesignSpec = {
+  idea: string;
+  formatId: string;
+  mechanism: string;
+  skin: string;
+  answers: DesignAnswer[];
+};
+
+export type BuildChecklist = {
+  designConfirmed: boolean;
+  wiringConnected: boolean;
+  structureBuilt: boolean;
+};
+
 export type GroupState = {
   groupId: string;
+  groupName?: string;
   blueprint: string;
   currentStage: Stage;
   stuckSince?: string;
   activeConcept?: ConceptTag;
+  designSpec?: DesignSpec;
+  designRisk?: boolean;
+  checklist?: BuildChecklist;
   badge?: Badge;
 };
 
@@ -78,7 +106,13 @@ export type BuildFormat = {
 };
 
 export type AppState = {
+  classId: string;
   generatedAt: string;
+  settings: {
+    groupCount: number;
+    includeLesson1: boolean;
+    teacherCallMinutes: number;
+  };
   groups: GroupState[];
   interactions: Interaction[];
   alerts: TeacherAlert[];

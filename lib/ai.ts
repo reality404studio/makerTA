@@ -1,6 +1,6 @@
 import { SYMPTOMS } from "@/lib/constants";
 import { blueprintLabel, SYMPTOM_LABELS_I18N, type Locale } from "@/lib/i18n";
-import type { ConceptTag, SocraticResponse, Symptom } from "@/lib/types";
+import type { BuildChecklist, ConceptTag, DesignSpec, SocraticResponse, Symptom } from "@/lib/types";
 
 type Diagnosis = SocraticResponse & { conceptTags: ConceptTag[] };
 
@@ -179,11 +179,41 @@ function extractOutputText(payload: unknown) {
   return null;
 }
 
+export function diagnosisPromptContext({
+  blueprint,
+  designSpec,
+  checklist,
+  locale,
+}: {
+  blueprint: string;
+  designSpec?: DesignSpec;
+  checklist?: BuildChecklist;
+  locale: Locale;
+}) {
+  const stage = !checklist?.designConfirmed
+    ? (locale === "en" ? "still confirming the design" : "아직 설계를 확정하는 중")
+    : !checklist.wiringConnected
+      ? (locale === "en" ? "still working on wiring" : "아직 배선을 연결하는 중")
+      : !checklist.structureBuilt
+        ? (locale === "en" ? "still building the structure" : "아직 구조를 만드는 중")
+        : (locale === "en" ? "design, wiring, and structure are all checked" : "설계·배선·구조를 모두 확인함");
+  const checklistText = locale === "en"
+    ? `Student self-check: design ${checklist?.designConfirmed ? "checked" : "not checked"}; wiring ${checklist?.wiringConnected ? "checked" : "not checked"}; structure ${checklist?.structureBuilt ? "checked" : "not checked"}. The group says it is ${stage}.`
+    : `학생 자기 점검: 설계 ${checklist?.designConfirmed ? "확인" : "미확인"}; 배선 ${checklist?.wiringConnected ? "확인" : "미확인"}; 구조 ${checklist?.structureBuilt ? "확인" : "미확인"}. 이 모둠은 ${stage}이라고 표시했습니다.`;
+  if (!designSpec) return `${locale === "en" ? "Build" : "작품"}: ${blueprint}\n${checklistText}`;
+  const predictions = designSpec.answers.map((answer) => `${answer.question}: ${answer.answer}`).join(" | ");
+  return locale === "en"
+    ? `Planned build: ${designSpec.skin} using ${designSpec.mechanism}. Prediction record: ${predictions}.\n${checklistText}`
+    : `계획한 작품: ${designSpec.skin}에 ${designSpec.mechanism}을 사용. 설계 예측 기록: ${predictions}.\n${checklistText}`;
+}
+
 export async function diagnose({
   symptom,
   studentText,
   photoDataUrl,
   blueprint,
+  designSpec,
+  checklist,
   activeConcept,
   escalationLevel,
   locale,
@@ -192,10 +222,13 @@ export async function diagnose({
   studentText?: string;
   photoDataUrl?: string;
   blueprint: string;
+  designSpec?: DesignSpec;
+  checklist?: BuildChecklist;
   activeConcept?: ConceptTag;
   escalationLevel: 0 | 1 | 2;
   locale: Locale;
-}): Promise<{ diagnosis: Diagnosis; usedFallback: boolean }> {
+}): Promise<{ diagnosis: Diagnosis; usedFallback: boolean; promptContext: string }> {
+  const promptContext = diagnosisPromptContext({ blueprint, designSpec, checklist, locale });
   const fallback = structuredClone((locale === "en" ? symptomFallbacksEn : symptomFallbacks)[symptom]);
   if (photoDataUrl && !process.env.OPENAI_API_KEY) {
     fallback.observation = locale === "en" ? "I received the photo, but the connection points and weight distribution are not clear enough to diagnose confidently on screen." : "사진은 받았지만 연결 위치와 무게가 몰린 곳을 화면만으로 확실히 구분하기 어려워요.";
@@ -209,15 +242,15 @@ export async function diagnose({
   }
 
   const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) return { diagnosis: fallback, usedFallback: true };
+  if (!apiKey) return { diagnosis: fallback, usedFallback: true, promptContext };
 
   const symptomLabel = locale === "en" ? SYMPTOM_LABELS_I18N.en[symptom] : SYMPTOMS.find((item) => item.id === symptom)?.label ?? symptom;
   const userContent: Array<Record<string, string>> = [
     {
       type: "input_text",
       text: locale === "en"
-        ? `Build: ${blueprintLabel(blueprint, "en")}\nChosen symptom: ${symptomLabel}\nStudent note: ${studentText || "None"}\nCurrent help level: ${escalationLevel}${activeConcept ? `\nThis group is continuing experiments on a ${activeConcept} problem.` : ""}`
-        : `작품: ${blueprint}\n고른 증상: ${symptomLabel}\n학생 메모: ${studentText || "없음"}\n현재 도움 단계: ${escalationLevel}${activeConcept ? `\n이 모둠은 현재 ${activeConcept} 문제를 이어서 실험 중입니다.` : ""}`,
+        ? `Build: ${blueprintLabel(blueprint, "en")}\n${promptContext}\nChosen symptom: ${symptomLabel}\nStudent note: ${studentText || "None"}\nCurrent help level: ${escalationLevel}${activeConcept ? `\nThis group is continuing experiments on a ${activeConcept} problem.` : ""}`
+        : `작품: ${blueprint}\n${promptContext}\n고른 증상: ${symptomLabel}\n학생 메모: ${studentText || "없음"}\n현재 도움 단계: ${escalationLevel}${activeConcept ? `\n이 모둠은 현재 ${activeConcept} 문제를 이어서 실험 중입니다.` : ""}`,
     },
   ];
   if (photoDataUrl) {
@@ -241,8 +274,8 @@ export async function diagnose({
               {
                 type: "input_text",
                 text: locale === "en"
-                  ? `You are a Socratic TA for grades 3–6 building cardboard robots. Respond in short, warm, natural English without sounding childish. If there is a photo, first describe visible wiring, structure, and weight distribution; honestly use low confidence when needed. Give exactly three distinct causes in student-friendly language, with one as your best guess. Choose exactly 1–2 concept tags. When an ongoing concept is provided, keep the concept tagging consistent with that problem unless the new photo or symptom clearly shows a different issue. ${escalationInstruction(escalationLevel, locale)}`
-                  : `당신은 초등 3–6학년이 판지 로봇을 만드는 수업의 소크라테스식 TA입니다. 한국어로 짧고 따뜻하게 쓰되 유아적으로 말하지 마세요. 사진이 있으면 실제로 보이는 배선, 구조, 무게 분포를 먼저 말하고 확신이 낮으면 솔직히 low로 표시하세요. 가설은 아이 말투의 서로 다른 원인 3개이며 하나는 가장 좋은 추측이어야 합니다. 개념 태그는 반드시 1–2개만 고르세요. 진행 중인 개념이 주어지면 새 사진이나 증상이 명확히 다른 문제를 보여주는 경우가 아니라면 그 문제와 태그를 일관되게 유지하세요. ${escalationInstruction(escalationLevel, locale)}`,
+                  ? `You are a Socratic TA for grades 3–6 building cardboard robots. Respond in short, warm, natural English without sounding childish. Use the group’s prediction record and self-check to narrow the diagnosis and look for visible differences between the plan and reality. Never criticize, repair, or improve the design in advance; discovery through building is the lesson. If there is a photo, first describe visible wiring, structure, and weight distribution; honestly use low confidence when needed. Give exactly three distinct causes in student-friendly language, with one as your best guess. Choose exactly 1–2 concept tags. When an ongoing concept is provided, keep the concept tagging consistent with that problem unless the new photo or symptom clearly shows a different issue. ${escalationInstruction(escalationLevel, locale)}`
+                  : `당신은 초등 3–6학년이 판지 로봇을 만드는 수업의 소크라테스식 TA입니다. 한국어로 짧고 따뜻하게 쓰되 유아적으로 말하지 마세요. 모둠의 설계 예측 기록과 자기 점검을 사용해 진단 범위를 좁히고, 계획과 실제 모습이 달라진 곳을 살펴보세요. 설계를 미리 비판하거나 고쳐 주거나 개선하지 마세요. 만들어 보며 발견하는 것이 수업입니다. 사진이 있으면 실제로 보이는 배선, 구조, 무게 분포를 먼저 말하고 확신이 낮으면 솔직히 low로 표시하세요. 가설은 아이 말투의 서로 다른 원인 3개이며 하나는 가장 좋은 추측이어야 합니다. 개념 태그는 반드시 1–2개만 고르세요. 진행 중인 개념이 주어지면 새 사진이나 증상이 명확히 다른 문제를 보여주는 경우가 아니라면 그 문제와 태그를 일관되게 유지하세요. ${escalationInstruction(escalationLevel, locale)}`,
               },
             ],
           },
@@ -262,9 +295,9 @@ export async function diagnose({
     const payload = await apiResponse.json();
     const outputText = extractOutputText(payload);
     if (!outputText) throw new Error("OpenAI response did not include output text");
-    return { diagnosis: JSON.parse(outputText) as Diagnosis, usedFallback: false };
+    return { diagnosis: JSON.parse(outputText) as Diagnosis, usedFallback: false, promptContext };
   } catch (error) {
     console.error("Maker TA OpenAI fallback:", error);
-    return { diagnosis: fallback, usedFallback: true };
+    return { diagnosis: fallback, usedFallback: true, promptContext };
   }
 }

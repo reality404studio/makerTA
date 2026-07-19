@@ -167,7 +167,15 @@ add(12, 4, "too_small", ["torque"], response(
 ));
 
 const alerts = [];
-const output = { generatedAt: now.toISOString(), groups, interactions, alerts, buildFormats: formats };
+const output = {
+  classId: "sample",
+  generatedAt: now.toISOString(),
+  settings: { groupCount: 12, includeLesson1: true, teacherCallMinutes: 25 },
+  groups,
+  interactions,
+  alerts,
+  buildFormats: formats,
+};
 await mkdir(join(root, "data"), { recursive: true });
 await writeFile(join(root, "data", "seed.json"), `${JSON.stringify(output, null, 2)}\n`, "utf8");
 console.log(`Generated ${groups.length} groups and ${interactions.length} interactions.`);

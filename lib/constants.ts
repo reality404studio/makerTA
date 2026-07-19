@@ -71,3 +71,21 @@ export const BADGE_ARCHETYPES_EN = [
 
 export const LESSON_NUMBER = 3;
 export const SESSION_DURATION_MINUTES = 90;
+export const SAMPLE_CLASS_ID = "sample";
+export const SAMPLE_TEACHER_CALL_MINUTES = 25;
+export const DEFAULT_TEACHER_CALL_MINUTES = 10;
+export const TEACHER_CALL_OPTIONS = [5, 10, 15, 20] as const;
+
+export const DESIGN_QUESTION_LABELS = {
+  moving_part: "어느 부분이 움직이나요?",
+  servo_position: "서보는 어디에 놓이나요?",
+  support: "움직이는 부분을 무엇이 받쳐 주나요?",
+  return: "무엇이 처음 자리로 돌아오게 하나요?",
+} as const;
+
+export const DESIGN_QUESTION_LABELS_EN = {
+  moving_part: "Which part moves?",
+  servo_position: "Where does the servo sit?",
+  support: "What holds the moving part up?",
+  return: "What brings it back to its starting place?",
+} as const;

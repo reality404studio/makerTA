@@ -21,6 +21,8 @@ test("server-renders the Maker TA launcher", async () => {
   const html = await response.text();
   assert.match(html, /Maker TA/);
   assert.match(html, /답 대신 다음 한 걸음/);
+  assert.match(html, /샘플 수업 둘러보기/);
+  assert.match(html, /새 수업 시작하기/);
   assert.match(html, /href="\/teacher\?lang=ko"/);
   assert.match(html, /href="\/student\/group-1\?lang=ko"/);
   assert.match(html, /href="\/\?lang=en"/);
@@ -51,6 +53,8 @@ test("seeded classroom state has the promised demo distribution", async () => {
   assert.equal(response.status, 200);
   const state = await response.json();
   assert.equal(state.groups.length, 12);
+  assert.equal(state.classId, "sample");
+  assert.equal(state.settings.teacherCallMinutes, 25);
   assert.equal(state.interactions.length, 52);
   assert.equal(state.buildFormats.length, 8);
   assert.equal(state.interactions.filter((item) => item.groupId === "group-1").length, 0);
@@ -66,6 +70,108 @@ test("seeded classroom state has the promised demo distribution", async () => {
   });
   assert.equal(state.groups.find((group) => group.groupId === "group-2")?.activeConcept, "torque");
   assert.equal(state.groups.find((group) => group.groupId === "group-5")?.activeConcept, "circuit");
+});
+
+test("a fresh four-group class can onboard a dragon and carry its prediction into diagnosis", async () => {
+  const createResponse = await worker.fetch(
+    new Request("http://localhost/api/classes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ groupCount: 4, includeLesson1: true, teacherCallMinutes: 10 }),
+    }),
+    env,
+    ctx,
+  );
+  assert.equal(createResponse.status, 200);
+  const created = (await createResponse.json()).state;
+  assert.equal(created.groups.length, 4);
+  assert.equal(created.settings.teacherCallMinutes, 10);
+  assert.equal(created.groups[0].blueprint, "");
+  const classId = created.classId;
+
+  const onboardingPage = await worker.fetch(
+    new Request(`http://localhost/student/group-1?classId=${encodeURIComponent(classId)}`, { headers: { accept: "text/html" } }),
+    env,
+    ctx,
+  );
+  assert.match(await onboardingPage.text(), /우리 모둠 이름은 뭐예요/);
+
+  const suggestResponse = await worker.fetch(
+    new Request("http://localhost/api/onboarding/suggest", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ classId, groupId: "group-1", idea: "용이요!", locale: "ko" }),
+    }),
+    env,
+    ctx,
+  );
+  assert.equal(suggestResponse.status, 200);
+  const suggestion = await suggestResponse.json();
+  assert.deepEqual(suggestion.formatIds, ["jaw", "wings"]);
+  assert.match(suggestion.question, /용|턱|날개/);
+
+  const answers = [
+    { questionId: "moving_part", question: "어느 부분이 움직이나요?", answerId: "unknown", answer: "아직 모르겠어요", unknown: true },
+    { questionId: "servo_position", question: "서보는 어디에 놓이나요?", answerId: "base_frame", answer: "움직이지 않는 바닥 뼈대에 놓아요", unknown: false },
+    { questionId: "support", question: "움직이는 부분을 무엇이 받쳐 주나요?", answerId: "unknown", answer: "아직 모르겠어요", unknown: true },
+    { questionId: "return", question: "무엇이 처음 자리로 돌아오게 하나요?", answerId: "planned_return", answer: "고무줄이 턱을 다시 당겨요", unknown: false },
+  ];
+  const completeResponse = await worker.fetch(
+    new Request("http://localhost/api/onboarding/complete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ classId, groupId: "group-1", groupName: "불꽃 용", idea: "용이요!", formatId: "jaw", answers, locale: "ko" }),
+    }),
+    env,
+    ctx,
+  );
+  assert.equal(completeResponse.status, 200);
+  const onboarded = (await completeResponse.json()).group;
+  assert.equal(onboarded.designRisk, true);
+  assert.match(onboarded.blueprint, /딱딱거리는 턱.*용/);
+
+  const teacherResponse = await worker.fetch(
+    new Request(`http://localhost/teacher?classId=${encodeURIComponent(classId)}`, { headers: { accept: "text/html" } }),
+    env,
+    ctx,
+  );
+  assert.match(await teacherResponse.text(), /설계 흔들림/);
+  const studentResponse = await worker.fetch(
+    new Request(`http://localhost/student/group-1?classId=${encodeURIComponent(classId)}`, { headers: { accept: "text/html" } }),
+    env,
+    ctx,
+  );
+  const studentHtml = await studentResponse.text();
+  assert.doesNotMatch(studentHtml, /설계 흔들림/);
+  assert.match(studentHtml, /우리 모둠 자기 점검/);
+
+  const checklistResponse = await worker.fetch(
+    new Request("http://localhost/api/groups/checklist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ classId, groupId: "group-1", checklist: { designConfirmed: true, wiringConnected: false, structureBuilt: false } }),
+    }),
+    env,
+    ctx,
+  );
+  assert.equal(checklistResponse.status, 200);
+
+  const photoDataUrl = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
+  const helpResponse = await worker.fetch(
+    new Request("http://localhost/api/help", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ classId, groupId: "group-1", symptom: "no_return", photoDataUrl, locale: "ko" }),
+    }),
+    env,
+    ctx,
+  );
+  assert.equal(helpResponse.status, 200);
+  const help = await helpResponse.json();
+  assert.match(help.promptContext, /용.*딱딱거리는 턱/);
+  assert.match(help.promptContext, /설계 예측 기록/);
+  assert.match(help.promptContext, /아직 배선을 연결하는 중/);
+  assert.equal(help.interaction.photoUrl, photoDataUrl);
 });
 
 test("an off-concept follow-up preserves the original stuck clock and red alert", async () => {

@@ -7,7 +7,12 @@ export function localeFrom(value?: string | string[]): Locale {
 }
 
 export function withLocale(path: string, locale: Locale) {
-  return `${path}?lang=${locale}`;
+  const separator = path.includes("?") ? "&" : "?";
+  return `${path}${separator}lang=${locale}`;
+}
+
+export function withClassLocale(path: string, locale: Locale, classId?: string) {
+  return withLocale(classId && classId !== "sample" ? `${path}?classId=${encodeURIComponent(classId)}` : path, locale);
 }
 
 export const CONCEPT_LABELS_I18N: Record<Locale, Record<ConceptTag, string>> = {

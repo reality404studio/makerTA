@@ -4,8 +4,9 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { SYMPTOMS } from "@/lib/constants";
-import { blueprintLabel, STAGE_LABELS_I18N, SYMPTOM_LABELS_I18N, withLocale, type Locale } from "@/lib/i18n";
-import type { GroupState, Interaction, Symptom } from "@/lib/types";
+import { blueprintLabel, STAGE_LABELS_I18N, SYMPTOM_LABELS_I18N, withClassLocale, withLocale, type Locale } from "@/lib/i18n";
+import type { BuildChecklist, GroupState, Interaction, Symptom } from "@/lib/types";
+import { GroupOnboarding } from "./group-onboarding";
 
 type Phase = "idle" | "symptom" | "loading" | "reply" | "resolved";
 
@@ -25,6 +26,7 @@ const COPY = {
     resolved: <>됐어요! 우리가 직접<br /><em>원인을 찾아냈어요.</em></>, resolvedBody: <>이 실험은 선생님 대시보드에도 기록됐어요.<br />발표할 때 “무엇을 바꿨는지” 꼭 이야기해 주세요.</>,
     todayLine: "오늘의 한 문장", reflection: <>“한 번에 한 가지만 바꾸면,<br />무엇이 원인이었는지 알 수 있다.”</>, newHelp: "새로운 도움 요청하기",
     footer: "오늘 막혔던 순간도 모두 멋진 실험 기록이에요.", teacher: "선생님 화면",
+    selfCheck: "우리 모둠 자기 점검", checks: ["설계 확정", "배선 연결", "구조 만들기"],
   },
   en: {
     group: "Group", saving: "Recording", journey: "Today’s journey", steps: ["Cheer-bot", "Design", "Build", "Improve", "Present"],
@@ -41,6 +43,7 @@ const COPY = {
     resolved: <>It worked! You found<br /><em>the cause yourselves.</em></>, resolvedBody: <>This experiment is now in your teacher’s dashboard.<br />During your presentation, explain what you changed.</>,
     todayLine: "Today’s takeaway", reflection: <>“Change only one thing at a time,<br />and the cause becomes visible.”</>, newHelp: "Ask for help again",
     footer: "Every stuck moment can become a great experiment record.", teacher: "Teacher dashboard",
+    selfCheck: "Our self-check", checks: ["Design set", "Wiring connected", "Structure built"],
   },
 } as const;
 
@@ -73,8 +76,9 @@ function fileToDataUrl(file: File) {
   });
 }
 
-export function StudentWorkspace({ group, initialLogs, locale }: { group: GroupState; initialLogs: Interaction[]; locale: Locale }) {
+export function StudentWorkspace({ group, initialLogs, locale, classId }: { group: GroupState; initialLogs: Interaction[]; locale: Locale; classId: string }) {
   const c = COPY[locale];
+  const [groupState, setGroupState] = useState(group);
   const [phase, setPhase] = useState<Phase>("idle");
   const [photoDataUrl, setPhotoDataUrl] = useState<string>();
   const [symptom, setSymptom] = useState<Symptom>();
@@ -91,7 +95,7 @@ export function StudentWorkspace({ group, initialLogs, locale }: { group: GroupS
     if (!selected) return;
     setPhase("loading"); setNotice(undefined);
     try {
-      const response = await fetch("/api/help", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ groupId: group.groupId, symptom: selected, studentText, locale, photoDataUrl: continueSymptom ? undefined : photoDataUrl }) });
+      const response = await fetch("/api/help", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ classId, groupId: groupState.groupId, symptom: selected, studentText, locale, photoDataUrl: continueSymptom ? undefined : photoDataUrl }) });
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || c.failedRequest);
       setInteraction(body.interaction); setSelectedHypothesis(undefined); setHistoryCount((count) => count + 1);
@@ -102,24 +106,39 @@ export function StudentWorkspace({ group, initialLogs, locale }: { group: GroupS
   async function chooseHypothesis(choice: number | "dont_know") {
     if (!interaction) return;
     setSelectedHypothesis(choice);
-    await fetch("/api/interaction", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ interactionId: interaction.id, selectedHypothesis: choice }) });
+    await fetch("/api/interaction", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ classId, interactionId: interaction.id, selectedHypothesis: choice }) });
   }
   async function recordResult(result: "worked" | "failed") {
     if (!interaction || !symptom) return;
-    await fetch("/api/interaction", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ interactionId: interaction.id, experimentResult: result }) });
+    await fetch("/api/interaction", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ classId, interactionId: interaction.id, experimentResult: result }) });
     if (result === "worked") setPhase("resolved"); else await requestHelp(symptom);
   }
   function reset() { setPhase("idle"); setPhotoDataUrl(undefined); setSymptom(undefined); setStudentText(""); setInteraction(undefined); setSelectedHypothesis(undefined); setNotice(undefined); }
-  const stageIndex = ["assemble_kit", "design", "build", "iterate", "present"].indexOf(group.currentStage);
+  async function toggleChecklist(key: keyof BuildChecklist) {
+    const checklist = {
+      designConfirmed: false,
+      wiringConnected: false,
+      structureBuilt: false,
+      ...groupState.checklist,
+      [key]: !groupState.checklist?.[key],
+    };
+    setGroupState((current) => ({ ...current, checklist }));
+    const response = await fetch("/api/groups/checklist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ classId, groupId: groupState.groupId, checklist }) });
+    if (response.ok) setGroupState((await response.json()).group);
+  }
+  const stageIndex = ["assemble_kit", "design", "build", "iterate", "present"].indexOf(groupState.currentStage);
+
+  if (!groupState.blueprint) return <GroupOnboarding group={groupState} classId={classId} locale={locale} onComplete={setGroupState} />;
 
   return (
     <main className="student-page">
       <header className="student-header">
         <Link className="student-brand" href={withLocale("/", locale)}><span className="brand-mini">✦</span>Maker TA</Link>
-        <div className="student-group"><b>{locale === "en" ? `${c.group} ${groupNumber(group.groupId)}` : `${groupNumber(group.groupId)}${c.group}`}</b><span>{blueprintLabel(group.blueprint, locale)}</span></div>
+        <div className="student-group"><b>{groupState.groupName || (locale === "en" ? `${c.group} ${groupNumber(groupState.groupId)}` : `${groupNumber(groupState.groupId)}${c.group}`)}</b><span>{blueprintLabel(groupState.blueprint, locale)}</span></div>
         <span className="saved-indicator"><i />{c.saving}</span>
       </header>
-      <div className="student-stagebar"><span>{c.journey}</span><div className="student-steps">{c.steps.map((label, index) => <div className={index < stageIndex ? "complete" : index === stageIndex ? "current" : ""} key={label}><i>{index < stageIndex ? "✓" : index + 1}</i><span>{label}</span></div>)}</div><b>{STAGE_LABELS_I18N[locale][group.currentStage]}</b></div>
+      <div className="student-stagebar"><span>{c.journey}</span><div className="student-steps">{c.steps.map((label, index) => <div className={index < stageIndex ? "complete" : index === stageIndex ? "current" : ""} key={label}><i>{index < stageIndex ? "✓" : index + 1}</i><span>{label}</span></div>)}</div><b>{STAGE_LABELS_I18N[locale][groupState.currentStage]}</b></div>
+      <div className="self-check-strip"><span>{c.selfCheck}</span>{(["designConfirmed", "wiringConnected", "structureBuilt"] as const).map((key, index) => <label key={key}><input type="checkbox" checked={Boolean(groupState.checklist?.[key])} onChange={() => toggleChecklist(key)} /><i>{groupState.checklist?.[key] ? "✓" : ""}</i>{c.checks[index]}</label>)}</div>
 
       <section className="student-content">
         {phase === "idle" && <div className="help-hero">
@@ -156,7 +175,7 @@ export function StudentWorkspace({ group, initialLogs, locale }: { group: GroupS
 
         {phase === "resolved" && <div className="resolved-state"><div className="success-burst"><span>✓</span><i /><i /><i /><i /></div><p className="eyebrow">EXPERIMENT COMPLETE</p><h1>{c.resolved}</h1><p>{c.resolvedBody}</p><div className="reflection-card"><span>{c.todayLine}</span><b>{c.reflection}</b></div><button className="button button-primary button-large" onClick={reset}>{c.newHelp} <span>→</span></button></div>}
       </section>
-      <footer className="student-footer"><span>{c.footer}</span><Link href={withLocale("/teacher", locale)}>{c.teacher}</Link></footer>
+      <footer className="student-footer"><span>{c.footer}</span><Link href={withClassLocale("/teacher", locale, classId)}>{c.teacher}</Link></footer>
     </main>
   );
 }
