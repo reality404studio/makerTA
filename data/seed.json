@@ -14,7 +14,7 @@
     },
     {
       "groupId": "group-2",
-      "blueprint": "딱딱거리는 턱 — 악어",
+      "blueprint": "딱딱거리는 턱 — 공룡",
       "currentStage": "build",
       "stuckSince": "2026-07-19T15:17:03.273Z",
       "activeConcept": "torque"
@@ -866,7 +866,7 @@
       "studentText": "턱 길이를 절반으로 줄였는데도 계속 떨려요",
       "studentTextEn": "We shortened the jaw by half, but it still shakes.",
       "aiResponse": {
-        "observation": "긴 악어 턱이 떨리지만 끝까지 올라가지 않아요.",
+        "observation": "긴 공룡 턱이 떨리지만 끝까지 올라가지 않아요.",
         "hypothesisChoices": [
           "턱 길이가 길어 힘이 부족한 것 같아요",
           "코드 숫자가 너무 작은 것 같아요",
@@ -889,7 +889,7 @@
       "timestamp": "2026-07-19T15:21:03.273Z",
       "symptom": "twitch_only",
       "aiResponse": {
-        "observation": "긴 악어 턱이 떨리지만 끝까지 올라가지 않아요.",
+        "observation": "긴 공룡 턱이 떨리지만 끝까지 올라가지 않아요.",
         "hypothesisChoices": [
           "턱 길이가 길어 힘이 부족한 것 같아요",
           "코드 숫자가 너무 작은 것 같아요",
@@ -912,7 +912,7 @@
       "timestamp": "2026-07-19T15:25:03.273Z",
       "symptom": "twitch_only",
       "aiResponse": {
-        "observation": "긴 악어 턱이 떨리지만 끝까지 올라가지 않아요.",
+        "observation": "긴 공룡 턱이 떨리지만 끝까지 올라가지 않아요.",
         "hypothesisChoices": [
           "턱 길이가 길어 힘이 부족한 것 같아요",
           "코드 숫자가 너무 작은 것 같아요",
@@ -935,7 +935,7 @@
       "timestamp": "2026-07-19T15:29:03.273Z",
       "symptom": "twitch_only",
       "aiResponse": {
-        "observation": "긴 악어 턱이 떨리지만 끝까지 올라가지 않아요.",
+        "observation": "긴 공룡 턱이 떨리지만 끝까지 올라가지 않아요.",
         "hypothesisChoices": [
           "턱 길이가 길어 힘이 부족한 것 같아요",
           "코드 숫자가 너무 작은 것 같아요",

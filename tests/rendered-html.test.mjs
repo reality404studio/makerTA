@@ -41,6 +41,7 @@ test("English mode carries from the launcher into both app surfaces", async () =
   assert.match(home, /href="\/teacher\?lang=en"/);
   assert.match(teacher, /What’s happening now/);
   assert.match(teacher, /Where help is needed/);
+  assert.match(teacher, /Snapping jaw — dino/);
   assert.match(student, /Getting stuck is not failure/);
   assert.match(student, /Take a photo of your robot/);
 });

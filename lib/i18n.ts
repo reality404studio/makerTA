@@ -74,7 +74,7 @@ export const SYMPTOM_LABELS_I18N: Record<Locale, Record<Symptom, string>> = {
 
 const blueprintEnglish: Record<string, string> = {
   "끄덕이는 머리 — 선생님 시연 로봇": "Nodding head — teacher demo robot",
-  "딱딱거리는 턱 — 악어": "Snapping jaw — crocodile",
+  "딱딱거리는 턱 — 공룡": "Snapping jaw — dino",
   "날개 퍼덕이기 — 드래곤": "Flapping wings — dragon",
   "꼬리 흔들기 — 고양이": "Wagging tail — cat",
   "열리는 뚜껑 — 보물상자": "Opening lid — treasure chest",
@@ -91,7 +91,7 @@ const observationEnglish: Record<string, string> = {
   "빨간 전원선을 뽑으니 서보와 칩의 움직임이 함께 멈췄어요.": "When the red power wire was unplugged, both the servo and the chip stopped.",
   "주황 신호선만 빠져 있고 칩의 불은 켜져 있어요.": "Only the orange signal wire is unplugged, while the chip light is still on.",
   "팔 끝에 종이클립을 달자 팔이 아래로 처지고 서보가 떨려요.": "With paper clips on the end, the arm sags and the servo shakes.",
-  "긴 악어 턱이 떨리지만 끝까지 올라가지 않아요.": "The long crocodile jaw shakes but cannot lift all the way.",
+  "긴 공룡 턱이 떨리지만 끝까지 올라가지 않아요.": "The long dino jaw shakes but cannot lift all the way.",
   "드래곤 날개 끝의 장식과 스테이플러 심 쪽으로 무게가 몰려 있어요.": "The dragon wing’s weight is concentrated near the tip decorations and hidden staples.",
   "전원 불은 켜졌지만 배럴잭의 +와 -가 브레드보드 길로 이어지지 않았어요.": "The power light is on, but the barrel jack’s + and − are not connected to the breadboard rails.",
   "상어 턱의 축은 돌지만 턱을 다시 닫아 주는 연결은 보이지 않아요.": "The shark jaw pivots, but there is no visible connection pulling it closed again.",
