@@ -6,6 +6,10 @@ A prototype of a Socratic AI teaching assistant and a real-time teacher dashboar
 
 Use the `한국어 / EN` switch on the start screen to change the language of the student interface, teacher dashboard, and AI responses.
 
+## How We Used GPT-5.6 and Codex
+
+GPT-5.6 turns the kids’ guesses and what happens into real experiments and teacher cues. Codex carried the prototype from spec to build to testing.
+
 ## Getting Started
 
 Node.js 22.13 or later is required.
