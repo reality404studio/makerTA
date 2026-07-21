@@ -8,7 +8,6 @@ import {
   blueprintLabel,
   CONCEPT_LABELS_I18N,
   INTERVENTIONS_EN,
-  NEXT_CHALLENGE_EN,
   observationLabel,
   STAGE_LABELS_I18N,
   SYMPTOM_LABELS_I18N,
@@ -17,6 +16,13 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import { BADGE_ARCHETYPES_EN, LESSON_NUMBER, SESSION_DURATION_MINUTES } from "@/lib/constants";
+import {
+  getPrototypeStudentsForGroup,
+  getStudentBadgeAssignments,
+  STUDENT_ARCHETYPES,
+  type PrototypeStudent,
+  type StudentArchetypeDefinition,
+} from "@/lib/student-archetypes";
 import type { AppState, GroupState, Interaction, TeacherAlert } from "@/lib/types";
 
 const COPY = {
@@ -26,13 +32,13 @@ const COPY = {
     updated: "전 업데이트", tryNow: "지금 이렇게 해보세요", close: "닫기", todayType: "오늘의 유형",
     solved: "✓ 해결", testing: "× 계속 실험", inProgress: "실험 중", helpLevel: "도움", level: "단계",
     emptyLog: "아직 도움 요청이 없어요.", demoReady: "이 모둠은 바로 시연에 사용할 수 있어요.",
-    classTypes: "우리 반의 오늘의 유형", badgeIntro: "성격표가 아니에요. 오늘 실제로 한 행동에서 발견한 메이커의 모습이에요.",
+    classTypes: "오늘, 우리 팀이 보여 준 강점", badgeIntro: "이 뱃지는 오늘 활동에서 학생이 보여 준 강점을 돌아보는 프로토타입 예시예요. 성적이나 고정된 성격표가 아니에요.",
     discovering: "발견 중", nextChallenge: "다음 도전", assistant: "열린 메이킹 수업 조교", live: "수업 진행 중",
-    finding: "유형 찾는 중…", prepare: "발표 준비", overview: "지금, 우리 반은", total: "전체 모둠",
+    finding: "강점 여는 중…", prepare: "오늘의 강점 보기", overview: "지금, 우리 반은", total: "전체 모둠",
     classFlow: "수업 흐름", iterate: "고쳐 만들기", needsHelp: "도움이 필요한 곳",
     railCopy: "아이들이 같은 개념에서 막힌 흐름을 모았어요.", tip: "오늘의 관찰 팁",
     tipBody: "정답을 말하기 전, “무엇을 바꿔 봤어?”라고 물으면 아이의 실험이 보여요.",
-    design: "설계", designRisk: "설계 흔들림", openTablet: "모둠 태블릿 열기",
+    design: "설계", designRisk: "설계 흔들림", openTablet: "모둠 태블릿 열기", prototype: "교사 검토 전 · 안정적으로 고정된 데모 배정", teacherNote: "교사 관찰 참고", unassigned: "아직 돌아보기 뱃지가 배정되지 않았어요.",
   },
   en: {
     group: "Group", intervene: "Step in", watch: "Watch", progressing: "On track",
@@ -40,13 +46,13 @@ const COPY = {
     updated: "ago", tryNow: "Try this now", close: "Close", todayType: "Today’s maker type",
     solved: "✓ Solved", testing: "× Testing again", inProgress: "Experimenting", helpLevel: "Help level", level: "",
     emptyLog: "No help requests yet.", demoReady: "This group is ready for a live demo.",
-    classTypes: "Today’s maker types", badgeIntro: "These are not personality labels. Each one comes from something the group actually did today.",
+    classTypes: "Strengths our teams showed today", badgeIntro: "These prototype badges reflect strengths students demonstrated during today’s activity. They are not grades or permanent personality labels.",
     discovering: "Still discovering", nextChallenge: "Next challenge", assistant: "Teaching assistant for open making", live: "Class in progress",
-    finding: "Finding types…", prepare: "Prepare to present", overview: "What’s happening now", total: "All groups",
+    finding: "Opening strengths…", prepare: "View today’s strengths", overview: "What’s happening now", total: "All groups",
     classFlow: "Class flow", iterate: "Test & improve", needsHelp: "Where help is needed",
     railCopy: "Signals from groups getting stuck on the same idea.", tip: "Observation tip",
     tipBody: "Before giving an answer, ask “What did you change?” The experiment will become visible.",
-    design: "Design", designRisk: "Design wobble", openTablet: "Open group tablet",
+    design: "Design", designRisk: "Design wobble", openTablet: "Open group tablet", prototype: "Teacher review pending · stable demo assignments", teacherNote: "Teacher observation note", unassigned: "Reflection badge not assigned yet.",
   },
 } as const;
 
@@ -168,19 +174,49 @@ function LogDrawer({ group, logs, onClose, locale, classId }: { group: GroupStat
   );
 }
 
-function BadgeGallery({ state, logsByGroup, onClose, locale }: { state: AppState; logsByGroup: Record<string, Interaction[]>; onClose: () => void; locale: Locale }) {
+function StudentArchetypeBadge({ definition, locale }: { definition: StudentArchetypeDefinition; locale: Locale }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  return <figure className="student-badge-figure">
+    <div className="badge-art-shell">
+      {imageFailed
+        ? <span className="badge-art-fallback" aria-hidden="true">✦</span>
+        : <img className="badge-art" src={definition.badgeImagePath} alt={definition.badgeAlt[locale]} onError={() => setImageFailed(true)} />}
+    </div>
+    <figcaption>{definition.displayName[locale]}</figcaption>
+  </figure>;
+}
+
+function StudentReflectionCard({ student, definition, locale }: { student: PrototypeStudent; definition?: StudentArchetypeDefinition; locale: Locale }) {
   const c = COPY[locale];
+  if (!definition) return <article className="student-reflection-card is-unassigned"><span className="badge-art-fallback" aria-hidden="true">○</span><div><h4>{locale === "en" ? student.nameEn : student.name}</h4><p>{c.unassigned}</p></div></article>;
+  return <article className="student-reflection-card">
+    <StudentArchetypeBadge definition={definition} locale={locale} />
+    <div className="student-reflection-copy">
+      <h4>{locale === "en" ? student.nameEn : student.name}</h4>
+      <p className="archetype-description">{definition.shortDescription[locale]}</p>
+      <p className="strength-message">{definition.strengthMessage[locale]}</p>
+      <details><summary>{c.teacherNote}<span aria-hidden="true">⌄</span></summary><p>{definition.teacherNote[locale]}</p></details>
+    </div>
+  </article>;
+}
+
+function BadgeGallery({ state, onClose, locale, classId }: { state: AppState; onClose: () => void; locale: Locale; classId: string }) {
+  const c = COPY[locale];
+  const assignmentByStudent = new Map(getStudentBadgeAssignments(classId).map((assignment) => [assignment.studentId, assignment]));
   return (
-    <div className="badge-overlay"><section className="badge-gallery">
+    <div className="badge-overlay" onMouseDown={onClose}><section className="badge-gallery" role="dialog" aria-modal="true" aria-labelledby="reflection-title" onMouseDown={(event) => event.stopPropagation()}>
       <button className="close-button" onClick={onClose} aria-label={c.close}>×</button>
-      <p className="eyebrow">PRESENTATION READY</p><h2>{c.classTypes}</h2><p className="badge-intro">{c.badgeIntro}</p>
-      <div className="badge-grid">{state.groups.map((group) => {
-        const archetype = group.badge?.archetype;
-        return <article className="badge-card" key={group.groupId}>
-          <span>{groupTitle(group, locale)}</span><h3>{archetype ? (locale === "en" ? ARCHETYPE_EN[archetype] ?? archetype : archetype) : c.discovering}</h3>
-          <p>{group.badge ? (locale === "en" ? englishBadgeEvidence(group, logsByGroup[group.groupId]) : group.badge.evidence) : ""}</p>
-          <small>{c.nextChallenge}</small><b>{group.badge ? (locale === "en" ? NEXT_CHALLENGE_EN[archetype ?? ""] ?? group.badge.nextChallenge : group.badge.nextChallenge) : ""}</b>
-        </article>;
+      <p className="eyebrow">CLASS REFLECTION</p><h2 id="reflection-title">{c.classTypes}</h2><p className="badge-intro">{c.badgeIntro}</p><p className="prototype-note"><span aria-hidden="true">◇</span>{c.prototype}</p>
+      <div className="team-reflection-list">{state.groups.map((group) => {
+        const students = getPrototypeStudentsForGroup(group.groupId);
+        return <section className="team-reflection" key={group.groupId} aria-labelledby={`reflection-${group.groupId}`}>
+          <header><div><span>{String(groupNumber(group.groupId)).padStart(2, "0")}</span><h3 id={`reflection-${group.groupId}`}>{groupTitle(group, locale)}</h3></div><p>{blueprintLabel(group.blueprint, locale)}</p></header>
+          <div className="student-reflection-grid">{students.map((student) => {
+            const assignment = assignmentByStudent.get(student.id);
+            const definition = assignment ? STUDENT_ARCHETYPES[assignment.archetypeId] : undefined;
+            return <StudentReflectionCard key={student.id} student={student} definition={definition} locale={locale} />;
+          })}</div>
+        </section>;
       })}</div>
     </section></div>
   );
@@ -191,7 +227,6 @@ export function TeacherDashboard({ initialState, locale, classId }: { initialSta
   const [state, setState] = useState(initialState);
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [showBadges, setShowBadges] = useState(false);
-  const [badgeLoading, setBadgeLoading] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date(initialState.generatedAt).getTime());
   useEffect(() => {
     const stateUrl = classId === "sample" ? "/api/state" : `/api/state?classId=${encodeURIComponent(classId)}`;
@@ -207,18 +242,12 @@ export function TeacherDashboard({ initialState, locale, classId }: { initialSta
   const elapsedMinutes = Math.max(0, Math.floor((currentTime - new Date(state.generatedAt).getTime()) / 60_000));
   const remainingMinutes = Math.max(0, SESSION_DURATION_MINUTES - elapsedMinutes);
 
-  async function prepareBadges() {
-    setBadgeLoading(true);
-    try { await fetch("/api/badges", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ locale, classId }) }); const stateUrl = classId === "sample" ? "/api/state" : `/api/state?classId=${encodeURIComponent(classId)}`; const fresh = await fetch(stateUrl, { cache: "no-store" }); if (fresh.ok) setState(await fresh.json()); setShowBadges(true); }
-    finally { setBadgeLoading(false); }
-  }
-
   return (
     <main className="teacher-page">
       <header className="teacher-header">
         <Link className="teacher-brand" href={withLocale("/", locale)}><span className="brand-mini">✦</span><span>Maker TA<small>{c.assistant}</small></span></Link>
         <div className="class-live"><i />{c.live} <span>·</span> {locale === "en" ? `Lesson ${LESSON_NUMBER}` : `${LESSON_NUMBER}차시`}</div>
-        <button className="button button-dark" onClick={prepareBadges} disabled={badgeLoading}><span aria-hidden="true">✦</span>{badgeLoading ? c.finding : c.prepare}</button>
+        <button className="button button-dark" onClick={() => setShowBadges(true)}><span aria-hidden="true">✦</span>{c.prepare}</button>
       </header>
       <div className="teacher-shell">
         <section className="dashboard-main">
@@ -233,7 +262,7 @@ export function TeacherDashboard({ initialState, locale, classId }: { initialSta
         </aside>
       </div>
       {selected && <LogDrawer group={selected} logs={logsByGroup[selected.groupId]} onClose={() => setSelectedGroup(null)} locale={locale} classId={classId} />}
-      {showBadges && <BadgeGallery state={state} logsByGroup={logsByGroup} onClose={() => setShowBadges(false)} locale={locale} />}
+      {showBadges && <BadgeGallery state={state} onClose={() => setShowBadges(false)} locale={locale} classId={classId} />}
     </main>
   );
 }

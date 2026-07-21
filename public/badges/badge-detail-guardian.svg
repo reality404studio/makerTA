@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Detail Guardian badge with an owl-like maker aligning parts with a ruler</title>
+  <circle cx="256" cy="256" r="232" fill="#e8f3e9" stroke="#164a39" stroke-width="18" stroke-dasharray="25 7"/>
+  <path d="m137 180 34-82 57 51c18-7 37-7 56 0l57-51 34 82c25 27 39 65 39 106 0 83-68 151-158 151S98 369 98 286c0-41 14-79 39-106Z" fill="#2a7056" stroke="#164a39" stroke-width="14" stroke-linejoin="round"/>
+  <ellipse cx="199" cy="229" rx="62" ry="68" fill="#f6f1d5" stroke="#7a956a" stroke-width="10"/><ellipse cx="313" cy="229" rx="62" ry="68" fill="#f6f1d5" stroke="#7a956a" stroke-width="10"/>
+  <circle cx="208" cy="233" r="20" fill="#164a39"/><circle cx="304" cy="233" r="20" fill="#164a39"/><circle cx="215" cy="226" r="6" fill="#fff"/><circle cx="311" cy="226" r="6" fill="#fff"/>
+  <path d="m256 255-22 17 22 19 22-19Z" fill="#d58424" stroke="#8a5a1d" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M181 318c44 25 107 25 151 0" fill="none" stroke="#9bc09e" stroke-width="13" stroke-linecap="round"/>
+  <rect x="126" y="335" width="255" height="49" rx="12" fill="#f2b84b" stroke="#8d5e20" stroke-width="11" transform="rotate(-5 254 359)"/>
+  <path d="M156 346v21M181 343v14M207 341v21M232 339v14M258 337v21M284 335v14M309 333v21M335 331v14" stroke="#8d5e20" stroke-width="6"/>
+  <path d="m381 323 53 20-8 65c-13 17-29 27-49 31-19-8-33-21-42-39l11-63Z" fill="#d8ed8f" stroke="#164a39" stroke-width="11" stroke-linejoin="round"/>
+  <path d="m367 379 11 11 24-29" fill="none" stroke="#1f6b4f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M79 198h35M96 180v36M404 169h29M419 154v30" stroke="#d58424" stroke-width="9" stroke-linecap="round"/>
+</svg>

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -275,4 +276,27 @@ test("badge generation falls back to all 12 rule-based badges without a key", as
   const groupFour = payload.badges.find((item) => item.groupId === "group-4");
   assert.equal(groupFour.badge.archetype, "뜻밖의 발견자");
   assert.match(groupFour.badge.evidence, /반대 움직임/);
+});
+
+test("student reflection prototype ships all eight stable, accessible badge assets", async () => {
+  const ids = [
+    "idea-spark",
+    "build-explorer",
+    "debug-detective",
+    "brave-rebuilder",
+    "team-connector",
+    "detail-guardian",
+    "story-speaker",
+    "imagination-engine",
+  ];
+  const definitionSource = await readFile(new URL("../lib/student-archetypes.ts", import.meta.url), "utf8");
+  assert.match(definitionSource, /source: "prototype-manual"/);
+  assert.match(definitionSource, /This is not an evaluation result/);
+  assert.match(definitionSource, /박아름다운하늘/);
+  for (const id of ids) {
+    assert.match(definitionSource, new RegExp(`"${id}"`));
+    const svg = await readFile(new URL(`../public/badges/badge-${id}.svg`, import.meta.url), "utf8");
+    assert.match(svg, /viewBox="0 0 512 512"/);
+    assert.match(svg, /<title id="title">[^<]+<\/title>/);
+  }
 });

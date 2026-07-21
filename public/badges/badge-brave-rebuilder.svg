@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Brave Rebuilder badge with a patchwork robot repairing cracked cardboard</title>
+  <circle cx="256" cy="256" r="232" fill="#fff0e7" stroke="#cc513d" stroke-width="18" stroke-dasharray="22 8"/>
+  <rect x="93" y="104" width="218" height="241" rx="62" fill="#63a98a" stroke="#164a39" stroke-width="15"/>
+  <path d="M141 105V78M262 104V71" stroke="#164a39" stroke-width="13" stroke-linecap="round"/><circle cx="141" cy="67" r="14" fill="#d58424" stroke="#164a39" stroke-width="9"/><circle cx="262" cy="60" r="14" fill="#cc513d" stroke="#164a39" stroke-width="9"/>
+  <circle cx="151" cy="185" r="12" fill="#164a39"/><circle cx="250" cy="185" r="12" fill="#164a39"/>
+  <path d="M170 224c21 15 41 15 62 0" fill="none" stroke="#164a39" stroke-width="10" stroke-linecap="round"/>
+  <rect x="117" y="264" width="64" height="48" rx="13" fill="#d8ed8f" stroke="#164a39" stroke-width="9"/><path d="m132 286 14 10 22-21" fill="none" stroke="#1f6b4f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m315 199 118 21-13 176-142-34 28-68Z" fill="#d9a668" stroke="#7a5735" stroke-width="14" stroke-linejoin="round"/>
+  <path d="m343 216 20 49-25 29 34 24-19 51" fill="none" stroke="#7a5735" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="333" y="273" width="61" height="51" rx="11" fill="#ffd35a" stroke="#cc513d" stroke-width="10" transform="rotate(8 364 299)"/>
+  <path d="M346 283v31M358 282v33M371 284v32M383 287v29" stroke="#fff4bd" stroke-width="5" stroke-dasharray="5 5"/>
+  <path d="M292 285c24-15 42-12 54 8M277 327c21 13 39 14 55 2" fill="none" stroke="#164a39" stroke-width="15" stroke-linecap="round"/>
+  <path d="M130 351c-10 24-10 47 1 68M259 351c9 24 8 47-3 68" stroke="#164a39" stroke-width="14" stroke-linecap="round"/>
+  <path d="m394 120 19 13 22-7-7 22 14 18-23 1-13 19-8-22-22-7 18-14Z" fill="#ffd35a" stroke="#cc513d" stroke-width="8"/>
+</svg>

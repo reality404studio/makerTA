@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Idea Spark badge with a curious lightbulb creature and star spark</title>
+  <circle cx="256" cy="256" r="232" fill="#f2f7dc" stroke="#1f6b4f" stroke-width="18"/>
+  <path d="M178 283c-31-25-47-60-43-99 6-66 59-116 124-113 64 3 114 56 113 121-1 38-18 71-50 94-16 12-21 23-23 39H201c-2-17-7-28-23-42Z" fill="#ffd35a" stroke="#164a39" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M205 326h94v38c0 14-11 25-25 25h-44c-14 0-25-11-25-25v-38Z" fill="#64a481" stroke="#164a39" stroke-width="14"/>
+  <path d="M216 350h72" stroke="#d8ed8f" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="220" cy="218" r="12" fill="#164a39"/><circle cx="294" cy="218" r="12" fill="#164a39"/>
+  <path d="M236 250c14 13 29 13 43 0" fill="none" stroke="#164a39" stroke-width="10" stroke-linecap="round"/>
+  <path d="M158 290c-28 2-41 16-45 37M352 289c26 1 40 13 45 34" fill="none" stroke="#164a39" stroke-width="13" stroke-linecap="round"/>
+  <circle cx="111" cy="337" r="13" fill="#64a481" stroke="#164a39" stroke-width="9"/><circle cx="401" cy="334" r="13" fill="#64a481" stroke="#164a39" stroke-width="9"/>
+  <path d="m359 70 14 30 33 4-24 22 6 33-29-16-30 16 6-33-24-22 33-4Z" fill="#fff4bd" stroke="#d58424" stroke-width="11" stroke-linejoin="round"/>
+  <path d="M103 178h-30M119 130l-22-21M405 193h28M394 140l20-23" stroke="#d58424" stroke-width="10" stroke-linecap="round"/>
+</svg>

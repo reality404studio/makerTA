@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Imagination Engine badge with a rocket creature releasing star and planet dreams</title>
+  <circle cx="256" cy="256" r="232" fill="#dff3f7" stroke="#4c9bb3" stroke-width="18"/>
+  <path d="M201 193c0-74 31-122 55-145 24 23 55 71 55 145v132H201V193Z" fill="#28775b" stroke="#164a39" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M225 91c9-19 20-34 31-45 11 11 22 26 31 45Z" fill="#d58424" stroke="#164a39" stroke-width="11" stroke-linejoin="round"/>
+  <circle cx="256" cy="210" r="56" fill="#9dd1bd" stroke="#164a39" stroke-width="12"/>
+  <circle cx="235" cy="207" r="9" fill="#164a39"/><circle cx="278" cy="207" r="9" fill="#164a39"/>
+  <path d="M241 235c10 8 20 8 30 0" fill="none" stroke="#164a39" stroke-width="8" stroke-linecap="round"/>
+  <path d="M201 245 151 278v83l50-32M311 245l50 33v83l-50-32" fill="#cc604d" stroke="#873f35" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M221 325h70l19 68-54 69-54-69Z" fill="#ffd35a" stroke="#d58424" stroke-width="11" stroke-linejoin="round"/>
+  <path d="M236 330h40l8 58-28 42-28-42Z" fill="#fff4bd"/>
+  <path d="M92 135c0-29 23-52 52-52 10 0 20 3 28 8 10-20 30-33 54-33 30 0 55 22 60 50 23 4 41 24 41 49 0 28-23 51-51 51H143c-28 0-51-23-51-51v-22Z" fill="#f1e8fb" stroke="#7b6b9e" stroke-width="11"/>
+  <path d="m145 112 10 21 24 3-17 16 4 24-21-11-21 11 4-24-17-16 24-3Z" fill="#d8ed8f" stroke="#719338" stroke-width="7"/>
+  <circle cx="221" cy="137" r="25" fill="#63a98a" stroke="#1f6b4f" stroke-width="7"/>
+  <ellipse cx="221" cy="137" rx="41" ry="11" fill="none" stroke="#d58424" stroke-width="7" transform="rotate(-13 221 137)"/>
+  <path d="M379 78c0-23 19-42 42-42s42 19 42 42-19 42-42 42c-10 0-19-3-26-9l-30 11 9-29c-3-5-5-10-5-15Z" fill="#fff" stroke="#4c9bb3" stroke-width="9"/>
+  <circle cx="409" cy="77" r="5" fill="#164a39"/><circle cx="434" cy="77" r="5" fill="#164a39"/><path d="M413 92c6 5 12 5 18 0" fill="none" stroke="#164a39" stroke-width="5" stroke-linecap="round"/>
+</svg>
